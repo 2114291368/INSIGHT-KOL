@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>北芯生命科技 · 国际KOL资源看板</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#f0f2f5;color:#1a1a2e;font-size:14px}
+  
+  /* Header */
+  .header{background:linear-gradient(135deg,#0f1b3d 0%,#1a2f6e 100%);color:#fff;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.3)}
+  .header-left{display:flex;align-items:center;gap:14px}
+  .logo{width:36px;height:36px;background:#e63946;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0}
+  .header-title{font-size:17px;font-weight:700;letter-spacing:.5px}
+  .header-sub{font-size:11px;color:rgba(255,255,255,0.55);margin-top:2px}
+  .btn-sync{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;transition:background .2s}
+  .btn-sync:hover{background:rgba(255,255,255,.22)}
+  .btn-add{background:#e63946;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .2s}
+  .btn-add:hover{background:#c1121f}
+
+  /* Stats bar */
+  .stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:16px 24px;background:#fff;border-bottom:1px solid #e8eaf0}
+  .stat-card{background:#f8f9fc;border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px}
+  .stat-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+  .stat-label{font-size:11px;color:#6b7280;font-weight:500;margin-bottom:2px}
+  .stat-value{font-size:22px;font-weight:700;line-height:1;color:#1a1a2e}
+
+  /* Filter bar */
+  .filter-bar{background:#fff;border-bottom:1px solid #e8eaf0;padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .filter-group{display:flex;align-items:center;gap:8px}
+  .filter-label{font-size:12px;color:#6b7280;font-weight:500;white-space:nowrap}
+  select,input[type=text]{height:34px;border:1px solid #d1d5db;border-radius:7px;padding:0 10px;font-size:13px;color:#374151;background:#fff;outline:none;transition:border .2s}
+  select:focus,input[type=text]:focus{border-color:#1a2f6e}
+  .search-wrap{position:relative;flex:1;min-width:180px}
+  .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:14px}
+  .search-wrap input{padding-left:32px;width:100%}
+  .filter-count{background:#1a2f6e;color:#fff;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:600;margin-left:4px}
+
+  /* Kanban */
+  .kanban-container{overflow-x:auto;padding:16px 24px 24px;display:flex;gap:14px;min-height:calc(100vh - 220px);align-items:flex-start}
+  .kanban-col{flex-shrink:0;width:300px;background:#edf0f7;border-radius:12px;display:flex;flex-direction:column;max-height:calc(100vh - 240px)}
+  .col-header{padding:12px 14px;border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13px;position:sticky;top:0}
+  .col-header.target{background:#fef3c7;color:#92400e;border-bottom:2px solid #f59e0b}
+  .col-header.potential{background:#dbeafe;color:#1e40af;border-bottom:2px solid #3b82f6}
+  .col-header.regular{background:#d1fae5;color:#065f46;border-bottom:2px solid #10b981}
+  .col-header.core{background:#ede9fe;color:#5b21b6;border-bottom:2px solid #7c3aed}
+  .col-header.other{background:#f3f4f6;color:#374151;border-bottom:2px solid #9ca3af}
+  .col-count{background:rgba(255,255,255,.7);border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}
+  .col-body{padding:10px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px}
+  .col-body::-webkit-scrollbar{width:4px}
+  .col-body::-webkit-scrollbar-track{background:transparent}
+  .col-body::-webkit-scrollbar-thumb{background:#c4c9d8;border-radius:4px}
+  .empty-col{text-align:center;color:#9ca3af;padding:24px 0;font-size:12px;border:1.5px dashed #d1d5db;border-radius:8px}
+
+  /* Expert Card */
+  .expert-card{background:#fff;border-radius:10px;padding:12px;border:1px solid #e8eaf0;cursor:pointer;transition:box-shadow .18s,border-color .18s;position:relative}
+  .expert-card:hover{box-shadow:0 3px 12px rgba(0,0,0,0.1);border-color:#a0a9c8}
+  .card-name{font-weight:700;font-size:13px;color:#1a1a2e;margin-bottom:3px;padding-right:24px;line-height:1.3}
+  .card-title{font-size:11px;color:#6b7280;margin-bottom:6px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card-meta{display:flex;align-items:center;gap:6px;font-size:11px;color:#4b5563;margin-bottom:6px;flex-wrap:wrap}
+  .card-flag{font-size:13px}
+  .card-country{font-weight:600;color:#1a2f6e}
+  .card-region{color:#9ca3af}
+  .card-hospital{font-size:11px;color:#4b5563;display:flex;align-items:center;gap:4px;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .product-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+  .tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:5px;border:1px solid}
+  .tag-ffr{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+  .tag-ivus{background:#d1fae5;color:#065f46;border-color:#6ee7b7}
+  .tag-cto{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
+  .tag-none{background:#f3f4f6;color:#9ca3af;border-color:#e5e7eb}
+  .card-notes{font-size:11px;color:#4b5563;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 8px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card-notes-label{font-weight:600;color:#b45309;margin-right:4px}
+  .card-priority{position:absolute;top:10px;right:10px;font-size:14px;title:"重点客户"}
+  .card-pci{font-size:10px;color:#6b7280;background:#f3f4f6;border-radius:4px;padding:1px 6px}
+
+  /* Modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal{background:#fff;border-radius:16px;width:100%;max-width:640px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+  .modal-header{background:linear-gradient(135deg,#0f1b3d,#1a2f6e);color:#fff;padding:18px 24px;display:flex;justify-content:space-between;align-items:center}
+  .modal-header h2{font-size:16px;font-weight:700}
+  .modal-close{background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+  .modal-close:hover{background:rgba(255,255,255,.25)}
+  .modal-body{padding:24px;overflow-y:auto;flex:1}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .form-full{grid-column:1/-1}
+  .form-group label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px}
+  .form-group input,.form-group select,.form-group textarea{width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:8px 12px;font-size:13px;outline:none;transition:border .2s;font-family:inherit}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#1a2f6e}
+  .form-group textarea{resize:vertical;min-height:80px}
+  .product-checkboxes{display:flex;gap:16px;margin-top:4px}
+  .product-check{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:600}
+  .product-check input{width:15px;height:15px;cursor:pointer}
+  .check-ffr{color:#b91c1c}
+  .check-ivus{color:#065f46}
+  .check-cto{color:#5b21b6}
+  .modal-footer{padding:16px 24px;border-top:1px solid #e8eaf0;display:flex;justify-content:flex-end;gap:10px}
+  .btn-cancel{background:#f3f4f6;color:#374151;border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer}
+  .btn-cancel:hover{background:#e5e7eb}
+  .btn-save{background:#1a2f6e;color:#fff;border:none;border-radius:8px;padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer}
+  .btn-save:hover{background:#0f1b3d}
+
+  /* Detail modal */
+  .detail-section{margin-bottom:16px}
+  .detail-section h4{font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;border-bottom:1px solid #f0f0f0;padding-bottom:4px}
+  .detail-row{display:flex;gap:8px;margin-bottom:6px;font-size:13px}
+  .detail-row .dk{color:#6b7280;min-width:80px;flex-shrink:0}
+  .detail-row .dv{color:#1a1a2e;flex:1;word-break:break-word}
+  .detail-notes{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:13px;color:#4b5563;line-height:1.6}
+
+  .rel-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+  .rel-核心KOL{background:#ede9fe;color:#5b21b6}
+  .rel-常规KOL{background:#d1fae5;color:#065f46}
+  .rel-潜力KOL{background:#dbeafe;color:#1e40af}
+  .rel-目标KOL{background:#fef3c7;color:#92400e}
+  .rel-其他{background:#f3f4f6;color:#6b7280}
+
+  .install-badge{font-size:11px;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;border-radius:5px;padding:2px 8px}
+
+  @media(max-width:768px){
+    .stats-bar{grid-template-columns:repeat(3,1fr)}
+    .kanban-col{width:260px}
+    .form-grid{grid-template-columns:1fr}
+  }
+
+  /* Password lock */
+  #lockScreen{position:fixed;inset:0;background:linear-gradient(135deg,#0f1b3d 0%,#1a2f6e 100%);z-index:9999;display:flex;align-items:center;justify-content:center}
+  .lock-box{background:#fff;border-radius:20px;padding:40px 48px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .lock-logo{width:56px;height:56px;background:#e63946;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;margin:0 auto 20px}
+  .lock-title{font-size:20px;font-weight:700;color:#1a1a2e;margin-bottom:4px}
+  .lock-sub{font-size:13px;color:#6b7280;margin-bottom:28px}
+  .lock-input{width:100%;height:44px;border:1.5px solid #d1d5db;border-radius:10px;padding:0 16px;font-size:15px;text-align:center;letter-spacing:3px;outline:none;transition:border .2s;font-family:inherit}
+  .lock-input:focus{border-color:#1a2f6e}
+  .lock-btn{width:100%;height:44px;background:#1a2f6e;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:14px;transition:background .2s}
+  .lock-btn:hover{background:#0f1b3d}
+  .lock-error{color:#e63946;font-size:13px;margin-top:10px;min-height:18px}
+</style>
+</head>
+<body>
+
+<!-- 密码锁 -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <div class="lock-logo">北</div>
+    <div class="lock-title">北芯生命科技</div>
+    <div class="lock-sub">国际KOL资源看板 · 内部使用</div>
+    <input class="lock-input" type="password" id="pwdInput" placeholder="请输入访问密码"
+      onkeydown="if(event.key==='Enter')checkPwd()">
+    <button class="lock-btn" onclick="checkPwd()">进入看板</button>
+    <div class="lock-error" id="pwdError"></div>
+  </div>
+</div>
+
+
+  <div class="header-left">
+    <div class="logo">北</div>
+    <div>
+      <div class="header-title">北芯生命科技 · 国际KOL资源看板</div>
+      <div class="header-sub">FFR · IVUS · CTO微导管 — 国际市场专家关系管理</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="btn-sync" onclick="exportData()" title="导出数据备份">⬇ 导出</button>
+    <button class="btn-sync" onclick="document.getElementById('importFile').click()" title="从备份导入数据">⬆ 导入</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="btn-add" onclick="openAddModal()">＋ 新增专家</button>
+  </div>
+</div>
+
+<div class="stats-bar" id="statsBar"></div>
+
+<div class="filter-bar">
+  <div class="filter-group">
+    <span class="filter-label">大区</span>
+    <select id="filterRegion" onchange="applyFilters()">
+      <option value="">全部大区</option>
+      <option value="国际1区">国际1区</option>
+      <option value="国际2区">国际2区</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">国家</span>
+    <select id="filterCountry" onchange="applyFilters()">
+      <option value="">全部国家</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">产品</span>
+    <select id="filterProduct" onchange="applyFilters()">
+      <option value="">全部产品</option>
+      <option value="FFR">FFR</option>
+      <option value="IVUS">IVUS</option>
+      <option value="CTO">CTO微导管</option>
+    </select>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="搜索专家姓名、医院或备注…" oninput="applyFilters()">
+  </div>
+  <span id="filterCount" class="filter-count">299</span>
+</div>
+
+<div class="kanban-container" id="kanbanContainer"></div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="addModal" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">录入新专家档案</h2>
+      <button class="modal-close" onclick="closeAddModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>专家姓名 *</label>
+          <input type="text" id="f_name" placeholder="Dr. / Prof. ...">
+        </div>
+        <div class="form-group">
+          <label>头衔/职务</label>
+          <input type="text" id="f_title" placeholder="导管室主任、Interventional Cardiologist…">
+        </div>
+        <div class="form-group form-full">
+          <label>工作医院 *</label>
+          <input type="text" id="f_hospital" placeholder="医院全称">
+        </div>
+        <div class="form-group">
+          <label>大区 *</label>
+          <select id="f_region">
+            <option value="国际1区">国际1区</option>
+            <option value="国际2区">国际2区</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>国家 *</label>
+          <select id="f_country"></select>
+        </div>
+        <div class="form-group form-full">
+          <label>意向/使用产品</label>
+          <div class="product-checkboxes">
+            <label class="product-check check-ffr"><input type="checkbox" id="f_ffr"> FFR</label>
+            <label class="product-check check-ivus"><input type="checkbox" id="f_ivus"> IVUS</label>
+            <label class="product-check check-cto"><input type="checkbox" id="f_cto"> CTO微导管</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>客户关系状态 *</label>
+          <select id="f_rel">
+            <option value="目标KOL">目标KOL</option>
+            <option value="潜力KOL">潜力KOL</option>
+            <option value="常规KOL">常规KOL</option>
+            <option value="核心KOL">核心KOL</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>医院PCI量/年</label>
+          <input type="text" id="f_pci" placeholder="例: 2000">
+        </div>
+        <div class="form-group form-full">
+          <label>装机/使用情况</label>
+          <input type="text" id="f_install" placeholder="例: FFR-2024已装机 / 单腔试用中">
+        </div>
+        <div class="form-group form-full">
+          <label>专家主页或医院链接</label>
+          <input type="url" id="f_url" placeholder="https://...">
+        </div>
+        <div class="form-group form-full">
+          <label>跟进备注</label>
+          <textarea id="f_notes" placeholder="试用反馈、竞品情况、后续计划…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeAddModal()">取消</button>
+      <button class="btn-save" onclick="saveExpert()">💾 保存至看板</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="detailName">专家详情</h2>
+      <button class="modal-close" onclick="closeDetailModal()">✕</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeDetailModal()">关闭</button>
+      <button class="btn-save" id="detailEditBtn" onclick="">✏️ 编辑</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+</script>
+<script id="dataScript">
+</script>
+<script>
+const INITIAL_EXPERTS = [{"id":1,"name":"Mohaned Egred","title":"Head of the cathlab","hospital":"Newcastle Hospitals NHS Foundation Trust.","region":"国际1区","country":"英国","products":[],"relationship":"潜力KOL","url":"","notes":"25年SMT邀请过来中国未能成行，依旧感兴趣，26年论坛尝试邀请","pci_volume":"","priority":"","install_status":"单腔试用"},{"id":2,"name":"Peter McCartney","title":"consultant interventional cardiologist;head of governance for cardiology at St George’s","hospital":"Golden Jubilee National Hospital","region":"国际1区","country":"英国","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"3500.0","priority":"","install_status":""},{"id":3,"name":"Simon John Wilson","title":"consultant interventional cardiologist;head of governance for cardiology at St George’s","hospital":"St George's Hospital","region":"国际1区","country":"英国","products":[],"relationship":"目标KOL","url":"","notes":"EuroPCR推介过产品，尚未试用","pci_volume":"1517.0","priority":"","install_status":""},{"id":4,"name":"Tomas Keeble","title":"consultant cardiologist","hospital":"Essex Cardiothoracic Centre and Southend Hospital","region":"国际1区","country":"英国","products":["IVUS"],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"2048.0","priority":"","install_status":""},{"id":5,"name":"John Davies","title":"Consultant Cardiologist","hospital":"Ninewells Hospital","region":"国际1区","country":"英国","products":[],"relationship":"目标KOL","url":"","notes":"此家中心离Dundee的Research Center很近，研究中心属于这家中心，24年研究中心有预算购买新ivus仪器，医院无预算。 在这家医院无预算购买新仪器的情况下。目前需打通关系实现能将Research Center的仪器拿到Ninewells用，以实现增量。","pci_volume":"770.0","priority":"","install_status":"采购流程进行中，合同是350/y(insight ivus)"},{"id":6,"name":"Rohin Francis","title":"consultant cardiologist","hospital":"Essex Cardiothoracic Centre   and Southend Hospital","region":"国际1区","country":"英国","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"2048.0","priority":"","install_status":"Testing中，已用25pcs左右，如果正式入院承诺是150pcs/y"},{"id":7,"name":"Dr. Aymen Ben Abdesslem","title":"Rapporteur of the Groupe Tunisien de Cardiologie Interventionnelle GTCI","hospital":"Farhat Hached","region":"国际1区","country":"突尼斯","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"2000.0","priority":"","install_status":"IVUS-officially installation(2024)"},{"id":8,"name":"Dr.Jurij Avramovic Gregoric","title":"Head of cardiology Department","hospital":"Izola Hospital","region":"国际1区","country":"斯洛文尼亚","products":[],"relationship":"常规KOL","url":"","notes":"","pci_volume":"1000.0","priority":"","install_status":"IVUS已装机"},{"id":9,"name":"Dr. Danijel Crnčić","title":"Cardiologist","hospital":"General Hospital Murska Sobota","region":"国际1区","country":"斯洛文尼亚","products":[],"relationship":"常规KOL","url":"","notes":"","pci_volume":"600.0","priority":"","install_status":"IVUS已装机"},{"id":10,"name":"Dr.Damien Collison","title":"Consultant Interventional Cardiologist","hospital":"Golden Jubilee National Hospital · West of Scotland Regional Heart & Lung Centre","region":"国际1区","country":"英国","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"3500.0","priority":"","install_status":"采购流程进行中，合同是350/y(insight ivus)"},{"id":11,"name":"Dr.Gregor Leibundgut","title":"Head of the cathlab","hospital":"Interventional Cardiology at University Hospital Basel","region":"国际1区","country":"瑞士","products":[],"relationship":"常规KOL","url":"","notes":"","pci_volume":"","priority":"","install_status":"2025年单腔入院"},{"id":12,"name":"Prof. Dr. med. Florim Cuculi","title":"Head of the cathlab","hospital":"Heart Centre Lucerne","region":"国际1区","country":"瑞士","products":[],"relationship":"目标KOL","url":"","notes":"","pci_volume":"","priority":"","install_status":"目标试用单腔"},{"id":13,"name":"Dr. med. Daniel Weilenmann","title":"Head of the cathlab","hospital":"Kantonsspital St. Gallen","region":"国际1区","country":"瑞士","products":[],"relationship":"目标KOL","url":"","notes":"","pci_volume":"","priority":"","install_status":"目标试用单腔"},{"id":14,"name":"Prof. Dr hab. Jacek Legutko","title":"Director of the Institute of Cardiology","hospital":"Cracow JPII  Specialistic Hospital","region":"国际1区","country":"波兰","products":["FFR","IVUS"],"relationship":"核心KOL","url":"","notes":"合作历史：Insightful-FFR 波兰核心PI，参与北芯举办的多次活动如euroPCR 2024（浙二FFR+IVUS联合指导PCI手术录制） 2024真北论坛关键讲师  医院有4间导管室，设备配置比较齐全，和当地代理商关系良好，有较大商业价值   后续计划：持续学术合作，打造CoE窗口医院","pci_volume":"2400.0","priority":"YES","install_status":"FFR-2022 已装机 IVUS-2024 即将装机"},{"id":15,"name":"Prof. Pawel Kleczynski","title":"Senior Cardiologist","hospital":"Cracow JPII  Specialistic   Hospital","region":"国际1区","country":"波兰","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"2025年Insight Forum讲者","pci_volume":"2400.0","priority":"","install_status":"FFR-2022 已装机     IVUS-2025已装机"},{"id":16,"name":"Prof. Dr hab. Adam Witkowski","title":"head of the Department of Cardiology and Interventional Angiology  Former president of the Polish Cardiac Society in the years 2019-2021.","hospital":"National Cardiac Institute","region":"国际1区","country":"波兰","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"合作历史：Insightful-FFR 波兰主PI   euroPCR 23年专场及当地多中心PI会议  多中心入组速度一般","pci_volume":"1500.0","priority":"","install_status":"FFR-2023 已装机 IVUS-2025年已装机"},{"id":17,"name":"Prof. Max Opolski","title":"Cardiologist；Group Leader","hospital":"National Cardiac Institute","region":"国际1区","country":"波兰","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"1500.0","priority":"","install_status":"FFR-2023 已装机     IVUS-2025年已装机"},{"id":18,"name":"Dr. Adam Sukiennik","title":"Assistant Professor","hospital":"University Clinic Hospital no. 1 Bydgoszcz","region":"国际1区","country":"波兰","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"合作历史：Insightful-FFR 波兰PI   多中心入组速度一般  常规植入情况？（待补充）  后续计划：后续无合作计划","pci_volume":"1024.0","priority":"","install_status":"FFR-2023 已装机 IVUS-NA"},{"id":19,"name":"Prof. Michal Hawranek","title":"Chairman of the PTK Cardiovascular Interventions Association","hospital":"Silesian Center for Heart Disease","region":"国际1区","country":"波兰","products":["FFR","IVUS"],"relationship":"核心KOL","url":"","notes":"TV broadcast project  25年计划突破","pci_volume":"2000.0","priority":"","install_status":"FFR-预计25年装机 IVUS-预计25年装机"},{"id":20,"name":"Prof. Pawel Gasior","title":"Head of the Cathlab","hospital":"UpperSilesia Medical   Center       - University Clinic Hospital   Katowice","region":"国际1区","country":"波兰","products":[],"relationship":"常规KOL","url":"","notes":"","pci_volume":"2000.0","priority":"","install_status":"FFR、IVUS、单腔已试用"},{"id":21,"name":"Dr. Artur Telichowski","title":"Head of Hemodynamics Department / Interventional Cardiologist","hospital":"4th Military Clinical   Hospital in Wroclaw","region":"国际1区","country":"波兰","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"合作历史：颈动脉研究，研究情况？（待补充） 常规植入情况？（待补充）  后续计划：？","pci_volume":"2500.0","priority":"","install_status":"23年FFR正式装机"},{"id":22,"name":"Prof. Dr. David M. Leistner","title":"Director of the Department of Cardiology and Angiology","hospital":"University Hospital Frankfurt","region":"国际1区","country":"德国","products":["IVUS"],"relationship":"核心KOL","url":"","notes":"合作历史：SMT   核心KOL，所在法兰克福大学医院为德国top级别医院，发展迅速，24年展开IVUS试用后植入速度快，高潜力中心。所在中心较为严格不可随意拜访，需要靠后续活动和北芯建立联系。（活动计划如同时邀请Nef/Gori/Felix需注意）     后续计划：25年真北论坛邀约以及本地真北大师班合作, 该中心作为德国CoE候选","pci_volume":"3000.0","priority":"","install_status":"FFR-NA     IVUS-2025Q1装机1台，2025Q3预计增加1台"},{"id":23,"name":"PD Dr. Marco ochs","title":"Head of   Interventional     Cardiology + CHIP Center     Head of Cardiovascular     Cross-sectional lmaging (CT     MRI)","hospital":"University Hospital Frankfurt","region":"国际1区","country":"德国","products":["IVUS"],"relationship":"核心KOL","url":"","notes":"Prof. Leistner 团队关键术者，后续举办真北大师班为核心讲师。","pci_volume":"3000.0","priority":"","install_status":"FFR-NA     IVUS-2025Q1装机1台，2025Q3预计增加1台"},{"id":24,"name":"Prof. Dr. med. Helge Möllmann","title":"Chief Physician of the Clinic for Internal Medicine","hospital":"St. Johannes Hospital Dortmund","region":"国际1区","country":"德国","products":["IVUS"],"relationship":"核心KOL","url":"","notes":"医院24年新扩建2间导管室，设备较新，一共5间导管室。        地理位置和医院情况适合办活动      后续计划规划IVUS真北大师班学术合作活动","pci_volume":"4000.0","priority":"","install_status":"FFR-NA     IVUS-2025Q1装机1台，2025Q3预计增加1台"},{"id":25,"name":"Prof. Dr. Holger Nef","title":"Chief   Physician and Clinic Director for Cardiology and Angiology      vice president of the Working Group on Interventional Cardiology (AGIK) of   the German Society of Cardiology","hospital":"Segeberger Kliniken, Bad Segeberg","region":"国际1区","country":"德国","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"IVUS   新装机用户，对产品要求严格，有较高的产品咨询价值，适合研发交流。     24年在Gori的imaging   workshop上合作过，和Gori关系好，AGIK协会副主席，有自己的workshop（有CME积分）可以和代理商一起视情况做一定赞助","pci_volume":"2500.0","priority":"YES","install_status":"FFR-NA     IVUS-24年已装机"},{"id":26,"name":"Dr. Mohamed Ayoub","title":"Senior Physician","hospital":"University Heart Center NRW, Bad Oeynhausen","region":"国际1区","country":"德国","products":[],"relationship":"常规KOL","url":"","notes":"CTO领域新星，代理商认为功能学有较高合作价值，建议合作workshop     25年计划合作真北大师班功能学workshop","pci_volume":"2000.0","priority":"","install_status":"FFR-2023     IVUS-NA"},{"id":27,"name":"Dr. med. Kambis Mashayekhi","title":"Medical   director, Internal Medicine and Cardiology     President of EuroCTO club (2023-2026)","hospital":"MediClin Heartcenter Lahr","region":"国际1区","country":"德国","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"合作历史：Insightful-ffr   PI，尝试过邀请来中国未回应，带研发前去导管室拜访过讨论过产品建议。      该中心视CTO转诊中心，Kambis本人主要做复杂病例（个人CTO达350/yr)，功能学用的较少","pci_volume":"2000.0","priority":"","install_status":"FFR-2022      IVUS-NA"},{"id":28,"name":"Sven Moos","title":"Senior Physician at the Clinic for Internal Medicine and Cardiology; Consultant cardiologist","hospital":"MediClin Heartcenter Lahr","region":"国际1区","country":"德国","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"合作历史：2022西子会      线上presentations about FFR/iwFR   application in Europe      Lahr主要北芯FFR用户     25年计划合作真北大师班功能学workshop","pci_volume":"2000.0","priority":"","install_status":"FFR-2022      IVUS-NA"},{"id":29,"name":"Dr. Myron Zaczkiewicz","title":"Oberarzt der Klinik für Innere Medizin und Kardiologie","hospital":"MediClin Heartcenter Lahr","region":"国际1区","country":"德国","products":["FFR","IVUS"],"relationship":"潜力KOL","url":"","notes":"2025Q3试用我司微导管3根，反馈摩擦力太大，愿意继续用更多之后能够给到更加客观的反馈","pci_volume":"2000.0","priority":"","install_status":"FFR-2022      IVUS-NA"},{"id":30,"name":"PD Dr. med. Salvatore Cassese","title":"Medical   Director of the cath-lab     Recanalization of Chronic Coronary Occlusions","hospital":"Deutsches Herzzentrum München","region":"国际1区","country":"德国","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"2000.0","priority":"","install_status":""},{"id":31,"name":"Dr. Felix J.Woitek","title":"Senior Physician","hospital":"Dresden University Hospital   Heart Center","region":"国际1区","country":"德国","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"合作历史：Insightful-FFR   德国PI，参与过北芯举办活动如euroPCR 2024，2025 insight forum     Felix 本人对CTO兴趣浓厚，在医院非关键决策者但由于其名气与性格在医院有较大对新技术评价的话语权     医院为Sana GPO关键评估中心，有较大商业价值       后续计划：持续学术合作，CoE窗口医院候选医院","pci_volume":"3500.0","priority":"YES","install_status":"FFR- 2024已试用      IVUS- 2024已试用      和sana GPO协商采购事宜中"},{"id":32,"name":"Prof. Volker Rudolph","title":"Head of cardiology Department","hospital":"University Heart Center NRW, Bad Oeynhausen","region":"国际1区","country":"德国","products":[],"relationship":"常规KOL","url":"","notes":"FFR今年装机2台，一共3台","pci_volume":"2000.0","priority":"","install_status":"FFR-2023     IVUS-NA"},{"id":33,"name":"Dr. Krzysztof Pujdak","title":"Head of Cathlab","hospital":"Johannes Wesling Klinikum Minden","region":"国际1区","country":"德国","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"24年从Kinikum Herford   转到Minden的新医院，对北芯机器兴趣强，但代理商暂时无法和采购部门达成协议。24年Minden已装FFR     Pujdak本人愿意帮助北芯进行产品推介等学术合作，后续可保持常规合作，按需邀约（如乌克兰workshop），25年不做重点投入。","pci_volume":"1000.0","priority":"YES","install_status":"FFR-NA     IVUS-NA"},{"id":34,"name":"Immanuel Klinikum Bernau Herzzentrum","title":"Head of Cardiology","hospital":"Brandenburg   Heart Center","region":"国际1区","country":"德国","products":["FFR"],"relationship":"潜力KOL","url":"","notes":"FFR情况待补充","pci_volume":"1400.0","priority":"","install_status":"FFR-2022  IVUS-NA"},{"id":35,"name":"Prof. Dr. Tommaso Gori","title":"Head of the heart catheter laboratory","hospital":"Universitätsklinikum Mainz","region":"国际1区","country":"德国","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"FFR用量不理想，有雅培微循环研究竞争用量 OCT用户，IVUS理念一般，24年新采购AVVIGO II 北芯IVUS暂无机会 常规关系维系即可，可以视情况支持Gori和Prof.Nef一起举办的功能学及影像学workshop或者邀请参加区域webinar，不做过多国际交流投入","pci_volume":"2000.0","priority":"YES","install_status":"FFR-2021 IVUS-仅workshop试用，没有预算采购"},{"id":36,"name":"Dr. Stylianos Pyxaras","title":"Director of Interventional Cardiology","hospital":"Klinikum Fuerth - Fuert","region":"国际1区","country":"德国","products":["FFR","IVUS"],"relationship":"潜力KOL","url":"","notes":"合作历史：Insightful-FFR   德国PI，北芯真北论坛及国内西南地区学术交流，医生自己有CTO&CHIP三方会。24年会议手术直播中5场使用了北芯IVUS（实际只赞助一场）曝光度尚可     对CTO兴趣浓厚，喜欢Live case 其医院采购机会尚不明朗     后续计划：保持常规合作，25年可以考虑继续和代理商赞助CTO&CHIP的手术直播, 寻找销售机会","pci_volume":"1500.0","priority":"YES","install_status":"FFR-2022        IVUS-试用过，寻找机会入院；25年已经采购Avvigo+"},{"id":37,"name":"Prof. Juan Luis Gutiérrez-Chico","title":"Bundeswehr Central Hospital Koblenz","hospital":"Regional Top Level","region":"国际1区","country":"德国","products":["IVUS"],"relationship":"潜力KOL","url":"","notes":"Koblenz 军医院，入院非常严格，2年才正式入院，希望参与Insightful-FFR 但是医院数据传输受限无法参加，曾经邀请来中国但未能成行，25年将要转到Dortmund工作，转院后军医院的FFR情况需要确认，在Dortmund可以和Prof. Helge Möllmann一起办真北大师班","pci_volume":"216.0","priority":"","install_status":"Koblenz 军医院，入院非常严格，2年才正式入院，希望参与Insightful-FFR 但是医院数据传输受限无法参加，曾经邀请来中国但未能成行，25年将要转到Dortmund工作，转院后军医院的FFR情况需要确认，在Dortmund可以和Prof. Helge Möllmann一起办真北大师班"},{"id":38,"name":"Dr. Jiangtao Yu","title":"Head of Cardiology","hospital":"Katholisches Klinikum Koblenz-Montabaur (Marienhof Koblenz)","region":"国际1区","country":"德国","products":[],"relationship":"常规KOL","url":"","notes":"教会医院。属于GPO的小集团BBT-Gruppe。Insightful-FFR多中心。中国教授,   德国华人医师协会主席。专家关系维护，FFR理念一般。对IVUS原意试，实际采购需求较低      主要兴趣在左心耳封堵。常规关系维护即可","pci_volume":"1000.0","priority":"","install_status":"FFR-2022     IVUS-NA"},{"id":39,"name":"Prof. Dr. Stephan Achenbach","title":"Chairman of Cardiology and a Professor of Medicine at the University of Erlangen","hospital":"Universitätsklinikum       Erlangen","region":"国际1区","country":"德国","products":[],"relationship":"潜力KOL","url":"","notes":"对Insightful-ffr研究感兴趣，提交了SQQ，未能参与研究        后续该中心FFR进展需确认","pci_volume":"1200.0","priority":"","install_status":"FFR-24年已装机"},{"id":40,"name":"Dr. med. Volker Sörgel","title":"nan","hospital":"Praxisklinik Herford  Herford Cardiological Group Practice","region":"国际1区","country":"德国","products":[],"relationship":"常规KOL","url":"","notes":"FFR装机医院，22年8月供了30根。Herford hospital里的私立诊所","pci_volume":"","priority":"","install_status":"FFR-2022 IVUS-NA"},{"id":41,"name":"Dr Mittag Jorg","title":"Head of Interventional Cardiology","hospital":"Magfeburg University Hospital","region":"国际1区","country":"德国","products":[],"relationship":"潜力KOL","url":"","notes":"2月安排试用，已装机","pci_volume":"","priority":"","install_status":""},{"id":42,"name":"Dr. med. Patrick Hörmann","title":"nan","hospital":"Herzzentrum Landau","region":"国际1区","country":"德国","products":["FFR"],"relationship":"常规KOL","url":"","notes":"FFR装机医院，22年10月供了50根。oliver住的城市，关系较好","pci_volume":"","priority":"","install_status":"FFR-2022 IVUS-NA"},{"id":43,"name":"Dr. Mohammad Sahebjalal","title":"Consultant Cardiologist at SomersetFT","hospital":"Musgrove Park Hospital, Taunton","region":"国际1区","country":"英国","products":[],"relationship":"核心KOL","url":"","notes":"已确认IVUS采购合同（2年1000根，配两台5.5m回撤定制主机，强集成需求）  计划25年邀请来中国进行学术交流巩固关系","pci_volume":"1000.0","priority":"","install_status":"FFR-NA IVUS-2024 demo 30+根，合同已确认已入院"},{"id":44,"name":"Dr Sukh Nijer","title":"Consultant cardiologist  Honorary senior clinical lecturer at Imperial College London","hospital":"Hammersmith Hospital","region":"国际1区","country":"英国","products":[],"relationship":"潜力KOL","url":"","notes":"英国头部医学院 Imperial College London，学术地位高 Jan东南部：正在谈价格中","pci_volume":"1200.0","priority":"","install_status":"FFR-NA IVUS-2024 demo "},{"id":45,"name":"Dr. Mihajlo Kovacic","title":"County hospital Cakovec","hospital":"County hospital Cakovec","region":"国际1区","country":"克罗地亚","products":[],"relationship":"潜力KOL","url":"","notes":"CTO领域活跃成员  author of CTO TOOLBOX  IVUS25年计划入院  合作计划：25年邀请前往新加坡SInglive进行学术交流，进行北芯IVUS病例展示，已将TureCross微导管增加到CTO ToolBox中，尝试合作后视情况考虑当地真北大师班合作","pci_volume":"450.0","priority":"YES","install_status":"FFR-NA IVUS-2025预计装机"},{"id":46,"name":"Dr. Ulvi Mirzoyev","title":"Ege Hospital","hospital":"President at Azerbaijan Society of Cardiology","region":"国际1区","country":"阿塞拜疆","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"600.0","priority":"","install_status":"FFR：22年装机  IVUS：已装机"},{"id":47,"name":"Dr.Peter Kayaert","title":"Cardiologist","hospital":"Jessa Ziekenhuis Campus Virga Jesse","region":"国际1区","country":"比利时","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"1500.0","priority":"","install_status":"2024已试用  预计2025年正式装机"},{"id":48,"name":"Prof. Emanuele Barbato","title":"Director of Cardiology","hospital":"Ospedale Sant’Andrea Università La Sapienza, Roma","region":"国际1区","country":"意大利","products":[],"relationship":"核心KOL","url":"","notes":"","pci_volume":"1000.0","priority":"YES","install_status":"FFR-2023 IVUS-NA"},{"id":49,"name":"Dr.Pim Tonino","title":"Head of the Cath lab of the Catharina Hospital","hospital":"Catharina Hospital, Eindhoven","region":"国际1区","country":"荷兰","products":["FFR","IVUS"],"relationship":"潜力KOL","url":"","notes":"Insightful FFR Trial  IVUS 试用和入院","pci_volume":"3000.0","priority":"","install_status":"FFR-25年预计装机  IVUS-25年预计装机"},{"id":50,"name":"Dr.Imre Ungi","title":"Managing Director","hospital":"university of Szeged","region":"国际1区","country":"匈牙利","products":["FFR"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"1000.0","priority":"","install_status":"FFR-23年正式装机"},{"id":51,"name":"Prim. Dr. Martin Frömmel","title":"Internist","hospital":"Krankenhaus Göttlicher Heiland GmbH","region":"国际1区","country":"奥地利","products":["FFR"],"relationship":"其他","url":"","notes":"","pci_volume":"","priority":"","install_status":""},{"id":52,"name":"Dr. Aurel Toma","title":"Director   of CathLab","hospital":"Hospital Donauspital Vienna and the University of Vienna","region":"国际1区","country":"奥地利","products":["CTO"],"relationship":"其他","url":"","notes":"","pci_volume":"","priority":"","install_status":"已试用单腔 "},{"id":53,"name":"Prim. Dr. Martin Frömmel","title":"Internist","hospital":"Krankenhaus Göttlicher Heiland GmbH","region":"国际1区","country":"奥地利","products":["FFR"],"relationship":"其他","url":"","notes":"","pci_volume":"","priority":"","install_status":"已装机"},{"id":54,"name":"Dr.Zviad Kereselidze","title":"Head of ICCU at Tbilisi Heart Center","hospital":"Tbilisi Heart Center","region":"国际1区","country":"格鲁吉亚","products":["FFR","IVUS"],"relationship":"目标KOL","url":"","notes":"","pci_volume":"500.0","priority":"","install_status":"officially installation  主机投放策略"},{"id":55,"name":"Prof. Gianluca Campo","title":"Head of the Cardiovascular Interventional Laboratory, Full Professor of Cardiology, Director of the School of Specialization in Cardiology","hospital":"University Hospital of Ferrara","region":"国际1区","country":"意大利","products":[],"relationship":"核心KOL","url":"","notes":"","pci_volume":"1200.0","priority":"YES","install_status":"FFR-2023 IVUS-2025预计装机"},{"id":56,"name":"Dr.Simone Biscaglia","title":"Medical Director at Azienda Ospedaliero-Universitaria di Ferrara","hospital":"University Hospital of Ferrara","region":"国际1区","country":"意大利","products":[],"relationship":"核心KOL","url":"","notes":"","pci_volume":"1200.0","priority":"YES","install_status":"FFR-2023 IVUS-2025预计装机"},{"id":57,"name":"Dr.Gabriele Luigi Federico Gasparini","title":"cadiologist","hospital":"Humanitas Research Hospital, Milan","region":"国际1区","country":"意大利","products":[],"relationship":"目标KOL","url":"","notes":"","pci_volume":"","priority":"","install_status":"目标单腔试用对象"},{"id":58,"name":"Dr.Roberto Garbo","title":"cadiologist","hospital":"Maria Pia Hospital, Turin","region":"国际1区","country":"意大利","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"","priority":"","install_status":"目标单腔试用对象"},{"id":59,"name":"Prof. Dariusz Dudek","title":"Head of the Świętokrzyskie Cardiology Center","hospital":"Intercard","region":"国际1区","country":"波兰","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"1500.0","priority":"","install_status":""},{"id":60,"name":"Dr.Piotr Wanczura","title":"nan","hospital":"MSWiA Hospital Rzeszow","region":"国际1区","country":"波兰","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"Inisghtful FFR Trial","pci_volume":"1600.0","priority":"","install_status":"FFR-25年预计装机"},{"id":61,"name":"Dr.Gábor Kerecsen","title":"Head of Department of Cardiology, Military Hospital","hospital":"Military Hospital","region":"国际1区","country":"匈牙利","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"1700.0","priority":"","install_status":"IVUS-24年正式装机"},{"id":62,"name":"Dr.Tomislav Letilović","title":"head of the Department of Cardiology and Interventional Angiology","hospital":"Merkur hospital","region":"国际1区","country":"克罗地亚","products":["FFR"],"relationship":"潜力KOL","url":"","notes":"需加强与Dr.Tomislav Letilović的联系","pci_volume":"600.0","priority":"","install_status":"FFR已装机，IVUS已装机"},{"id":63,"name":"Dr.Sondos Kraiem","title":"Head of the Cardiology Department","hospital":"Habib Thameur Hospital","region":"国际1区","country":"突尼斯","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"2000.0","priority":"","install_status":"IVUS-officially installation(2024)"},{"id":64,"name":"Dr.Aymen Noamen","title":"Head of the Cardiology Department","hospital":"Military Hospital","region":"国际1区","country":"突尼斯","products":["FFR","IVUS","CTO"],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"800.0","priority":"","install_status":"IVUS采购了BSC，但他在私立诊所可消耗北芯IVUS导管"},{"id":65,"name":"Dr. Stefan Ott","title":"nan","hospital":"Helios Dr, Horst-Schmidt-Kliniken Wiesbaden","region":"国际1区","country":"德国","products":[],"relationship":"常规KOL","url":"","notes":"FFR装机医院。Mainz附近。规模比较小，和研发拜访过。这家医院对应有Ambulantary setting和常规导管室各一个，40%的情况只做一些简单的PCI，随做随走，这种情况无论使用什么器械都是3000欧。对北芯FFR满意，对于产品没有过多需求，主要关注价格","pci_volume":"","priority":"","install_status":"FFR-2022 IVUS-NA"},{"id":66,"name":"Dr. med. Manfred Kreusch","title":"nan","hospital":"Alice-Hospital","region":"国际1区","country":"德国","products":["FFR"],"relationship":"常规KOL","url":"","notes":"Gori 23年workshop新增商机，现在purchasing department changed.opsense competing.量不能保证","pci_volume":"","priority":"","install_status":"FFR-2023 IVUS-NA"},{"id":67,"name":"Dr. Tibor Szuk","title":"nan","hospital":"University of Debrecen","region":"国际1区","country":"匈牙利","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"","priority":"","install_status":""},{"id":68,"name":"Prof. Dr. Yoann Bataille","title":"Head of the department of interventional cardiology at Jessa Hospital","hospital":"Jessa Ziekenhuis Campus Virga Jesse","region":"国际1区","country":"比利时","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"1500.0","priority":"","install_status":"2024已试用  2025年已经正式装机"},{"id":69,"name":"Dr. Damir Kirner","title":"head of the Department of Cardiology and Interventional Angiology","hospital":"KBC Clinical Medical Center Osijek","region":"国际1区","country":"克罗地亚","products":["FFR","IVUS"],"relationship":"潜力KOL","url":"","notes":"考虑2025年Insight Forum邀请","pci_volume":"2000.0","priority":"","install_status":"FFR-2024年officially installation  IVUS-预计2025年装机"},{"id":70,"name":"Dr. Alper Oner","title":"Director of the Cardiology department","hospital":"University Hospital Rostock","region":"国际1区","country":"德国","products":[],"relationship":"目标KOL","url":"","notes":"计划25年安排IVUS试用，学术名气大，可考虑workshop","pci_volume":"2000.0","priority":"","install_status":"FFR-NA     IVUS-NA"},{"id":71,"name":"Dr. Stephan Kische","title":"Chief Physician: Clinic for Internal Medicine – Cardiology and Conservative Intensive Care Medicine, Vivantes Klinikum im Friedrichshain Head of the Center: Vivantes ECMO Center, Cross-Site Institute","hospital":"Vivantes Hospital Berlin-Friedrichshain","region":"国际1区","country":"德国","products":[],"relationship":"潜力KOL","url":"","notes":"IVUS试用过可能会买1台","pci_volume":"","priority":"","install_status":""},{"id":72,"name":"Dr. Regina Gaub","title":"nan","hospital":"Postdam Kardiologische Sansouci","region":"国际1区","country":"德国","products":[],"relationship":"潜力KOL","url":"","notes":"试用过等待入院情况","pci_volume":"","priority":"","install_status":"IVUS- 2024 06试用"},{"id":73,"name":"Julinda Mehilli","title":"Chief Physician","hospital":"Lakumed Kliniken","region":"国际1区","country":"德国","products":[],"relationship":"潜力KOL","url":"","notes":"DGK上做过交流和产品介绍，和SMT关系较好，计划一月中旬IVUS试用。","pci_volume":"","priority":"","install_status":""},{"id":74,"name":"Moaaz Elsharabassy","title":"Head of Cathlab /. Senior Consultant","hospital":"Elisabeth-Hospital Essen","region":"国际1区","country":"德国","products":[],"relationship":"目标KOL","url":"","notes":"计划1月中旬IVUS demo 参加SMT chip case webinar，SMT关系较好配合度高","pci_volume":"1000.0","priority":"","install_status":""},{"id":75,"name":"Dr. med.\nThomas Schmitz","title":"Chief Physician","hospital":"Elisabeth-Krankenhaus Essen","region":"国际1区","country":"德国","products":[],"relationship":"潜力KOL","url":"","notes":"25年已试用Insight IVUS；25年DGK使用 Insight IVUS 录制了 live in the Box，并进行了展示","pci_volume":"","priority":"","install_status":""},{"id":76,"name":"Dr. Albercht Elsasser","title":"Director of the Cardiology department","hospital":"Klinikum Oldenburg","region":"国际1区","country":"德国","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"合作历史：SMT 北部最大客户，北部核心KOL，医院本身仅为区域重点，但专家实力在德国是Top 10. 用量很高，目前对一体机的需求较强，26年如果我们能够快速推出，他们承诺会装2套。基本就会把飞利浦整个替换出来了","pci_volume":"2500.0","priority":"","install_status":"FFR-NA     IVUS-2025Q1装机1台，2025Q3预计增加1台"},{"id":77,"name":"Dr. Alexander Ghanem","title":"Chief physician, Head of the Department of Internal Medicine and Cardiology","hospital":"Asklepios Klinik Hamburg","region":"国际1区","country":"德国","products":[],"relationship":"目标KOL","url":"","notes":"计划装机， AGIK 主席，高学术影响力","pci_volume":"2000.0","priority":"","install_status":"FFR-NA     IVUS-NA"},{"id":78,"name":"Prof Wiktor Kuliczkowski","title":"Head of the Uniwersytecki Szpital Kliniczny","hospital":"Uniwersytecki Szpital Kliniczny","region":"国际1区","country":"波兰","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"4500.0","priority":"","install_status":"IVUS-25年预计装机"},{"id":79,"name":"Dr.Adrian Wlodarczak","title":"Head of Miedziowe Centrum Zdrowia","hospital":"Miedziowe Centrum Zdrowia","region":"国际1区","country":"波兰","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"","priority":"","install_status":"IVUS已试用"},{"id":80,"name":"Dr.PIOTR DANIELEWICZ","title":"Chief of the Regionalny Szpital Specjalistyczny im. dr Władysława Biegańskiego","hospital":"Regionalny Szpital Specjalistyczny im. dr Władysława Biegańskiego","region":"国际1区","country":"波兰","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"700.0","priority":"","install_status":""},{"id":81,"name":"Dr.Dariusz Plewik","title":"Head of the cardiology department","hospital":"Pracownia Hemodynamiczna Oddział Kardiologiczny Samodzielny Publiczny Szpital Wojewódzki im. Papieża Jana Pawła II","region":"国际1区","country":"波兰","products":["FFR","IVUS"],"relationship":"其他","url":"","notes":"","pci_volume":"2000.0","priority":"","install_status":"IVUS-25年6月预计装机"},{"id":82,"name":"Dr. Przemysław Nowicki","title":"Head of the cathlab","hospital":"105 Szpital Wojskowy","region":"国际1区","country":"波兰","products":["FFR"],"relationship":"其他","url":"","notes":"","pci_volume":"700.0","priority":"","install_status":"IVUS-officially installation(2024)"},{"id":83,"name":"Dr. Lukasz Rzeszutko","title":"Head of the Cathlab","hospital":"University hospital Krakow","region":"国际1区","country":"波兰","products":["FFR"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"1500.0","priority":"YES","install_status":"FFR已装机；IVUS：25年7月Demo成功，筹备标书     单腔预计25年Q4植入"},{"id":84,"name":"Dr. Carlos Collet","title":"已离职","hospital":"Azorg","region":"国际1区","country":"比利时","products":[],"relationship":"核心KOL","url":"","notes":"","pci_volume":"20000.0","priority":"YES","install_status":""},{"id":85,"name":"Dr. Pierfrancesco Agostoni","title":"cardiologist","hospital":"ZNA Middelheim Hospital, Antwerp (Belgium)","region":"国际1区","country":"比利时","products":["FFR"],"relationship":"常规KOL","url":"","notes":"比利时CTO专家，该医院为比利时pci量最大的中心 对北芯ffr印象良好，但是该中心需要更多的跟台培养使用习惯，对北芯IVUS及单腔都感兴趣","pci_volume":"2200.0","priority":"","install_status":"FFR-2024装机"},{"id":86,"name":"Dr. Christos Bourantas","title":"Consultant Cardiologist","hospital":"Barts Health Centre","region":"国际1区","country":"英国","products":[],"relationship":"常规KOL","url":"","notes":"参加了2025 insight forum","pci_volume":"3500.0","priority":"","install_status":"预计2025Q4装机，已完成试用"},{"id":87,"name":"Dr. Mick (Muhiddin) Ozkor","title":"Consultant Cardiologist","hospital":"Barts Health Centre","region":"国际1区","country":"英国","products":[],"relationship":"潜力KOL","url":"","notes":"China Visit May","pci_volume":"3500.0","priority":"","install_status":"预计2025Q4装机，已完成试用"},{"id":88,"name":"Dr. Oliver Guttmann","title":"Consultant Cardiologist","hospital":"Barts Health Centre","region":"国际1区","country":"英国","products":[],"relationship":"潜力KOL","url":"","notes":"China Visit May","pci_volume":"3500.0","priority":"","install_status":"预计2025Q4装机，已完成试用"},{"id":89,"name":"Dr Thomas Maxwell Rees","title":"Consultant Cardiologist at SomersetFT","hospital":"Musgrove Park Hospital, Taunton","region":"国际1区","country":"英国","products":[],"relationship":"常规KOL","url":"","notes":"China Visit May","pci_volume":"1000.0","priority":"","install_status":"FFR-NA IVUS-2024 demo 30+根，合同已确认已入院"},{"id":90,"name":"Dr. Stephen Paul Hoole","title":"Head of the Cardiology Department","hospital":"Cambridge Royal Papworth Hospital","region":"国际1区","country":"英国","products":[],"relationship":"潜力KOL","url":"","notes":"China Visit May","pci_volume":"2400.0","priority":"","install_status":"2025年8月底试用IVUS，对IMR感兴趣"},{"id":91,"name":"Dr. Anirban Choudhury","title":"Head of the Cardiology Department","hospital":"Swansea Morriston Hospital","region":"国际1区","country":"英国","products":[],"relationship":"常规KOL","url":"","notes":"已参加2025 Insight Forum","pci_volume":"1700.0","priority":"","install_status":"已试用"},{"id":92,"name":"Dr. Alexander Nap","title":"Cardiologist","hospital":"Amsterdam UMC research","region":"国际1区","country":"荷兰","products":[],"relationship":"常规KOL","url":"","notes":"","pci_volume":"","priority":"","install_status":"FFR insightful FFR已装机；已试用单腔"},{"id":93,"name":"Paul Knaapen","title":"Cardiologist","hospital":"Amsterdam UMC research","region":"国际1区","country":"荷兰","products":["CTO"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"","priority":"","install_status":"FFR insightful FFR已装机；已试用单腔"},{"id":94,"name":"Dr.Koen Teeuwen","title":"Cardiologist","hospital":"catharina ziekenhuis","region":"国际1区","country":"荷兰","products":[],"relationship":"常规KOL","url":"","notes":"","pci_volume":"2000.0","priority":"","install_status":""},{"id":95,"name":"Prof. Leszek Bryniarski","title":"Head of the Cathlab","hospital":"University hospital Krakow","region":"国际1区","country":"波兰","products":["FFR"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"1500.0","priority":"","install_status":"IVUS：25年7月Demo成功，筹备标书     单腔预计25年Q4植入"},{"id":96,"name":"Prof. Dr. Grzegorz Sobieszek","title":"Head of the Cathlab","hospital":"1 Szpital Wojskowy, Lublin","region":"国际1区","country":"波兰","products":["FFR"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"","priority":"","install_status":"IVUS预计25年内Demo     单腔已试用"},{"id":97,"name":"Prof. Lukasz Koltowski","title":"Cardiologist；Group Leader","hospital":"University Clinical Center, Warsaw","region":"国际1区","country":"波兰","products":["FFR"],"relationship":"其他","url":"","notes":"真北论坛2025、启明星","pci_volume":"2000.0","priority":"","install_status":""},{"id":98,"name":"Dr. Hugo Vinhas","title":"Head of Interventionnal Cardiology Unit of University Hospital Center of Algarve, Faro,","hospital":"Hospital of Faro","region":"国际2区","country":"葡萄牙","products":["FFR","IVUS"],"relationship":"潜力KOL","url":"","notes":"2025年9月5日合作举办葡萄牙协会认证的FFR压力微导管 workshop 有三位医生出席，各自上手体验了TruePhysio的实际临床操作测量，反馈积极 | 多家代理商反馈该医生为葡萄牙备受尊重的知名医生，想要推广器械需要得到他的认可。他本人非常喜欢飞利浦IVUS，不习惯HD IVUS的图像风格。该医院WorldMedica 8月正在尝试导入NIRS IVUS 医生反馈价格太高（1900欧元）如果能到OCT一样1200欧元才可能使用 | 试用一分二线缆解决FFR压力问题（Acist IBP - 一分二- 雅培-Drager) 压力问题解决有希望增加使用","pci_volume":"1000.0","priority":"","install_status":"FFR-2024 IVUS-NA"},{"id":99,"name":"Dr.Bernard wong","title":"General and interventional cardiologist","hospital":"North Shore Hospital","region":"国际2区","country":"新西兰","products":["IVUS"],"relationship":"核心KOL","url":"","notes":"合作历史： - NZ CTO Club Meeting 2023:Preview of the new HD IVUS System and Imaging Catheter Presenter: Bernard Wong  -北芯造影配准病例收集 -2025 Insight Forum Panelist | 5F适配IVUS导管试用反馈良好，期待常规使用 | YES","pci_volume":"650.0","priority":"25年 ⭐⭐⭐","install_status":"FFR-NA  IVUS-2023"},{"id":100,"name":"Dr. Seif El-Jack","title":"The Lead Interventional Cardiologist at the CardioVascular Unit","hospital":"North Shore Hospital","region":"国际2区","country":"新西兰","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"650.0","priority":"25年 ⭐","install_status":"FFR-NA  IVUS-2023"},{"id":101,"name":"Dr.  Narathip Chunhamaneewat","title":"Interventional cardiologist / Cardiologist","hospital":"Siriraj  Hospital","region":"国际2区","country":"泰国","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"IVUS: 250-350 cases annually, low trial volume, needs to wait for the new fiscal year, expected 80-100 cases next year. No FFR inpatient yet, considering FFR next year (70-100 cases). | a Boston center, limited Insight usage in 20% of share","pci_volume":"900.0","priority":"","install_status":"IVUS-2024"},{"id":102,"name":"Dr.  Wiwat Kanjanarujutjawiwat","title":"Interventional Cardiologist","hospital":"Prapokklao Hospital","region":"国际2区","country":"泰国","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"Product introduced, feedback ok, 50 CTO/Yr, prefer 5F catheter","pci_volume":"800.0","priority":"","install_status":"IVUS-2024"},{"id":103,"name":"Dr. Siriporn Athisakul","title":"HOD","hospital":"King Chulalongkorn Memorial Hospital","region":"国际2区","country":"泰国","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"IVUS: 100 cases annually, product under trial, needs to consider how to introduce products.FFR: 50-70 cases annually, waiting for feedback on GW solution. | Hospital IVUS/FFR software upgraded, problem solved, still prefer Avvigo system but maintain usage for Insight","pci_volume":"1500.0","priority":"","install_status":"FFR-2024, IVUS-2024"},{"id":104,"name":"Dr. Pattraporn Srirattana","title":"nan","hospital":"Chareonkrungpracharuk  Hospital","region":"国际2区","country":"泰国","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"IVUS: 100 cases annually, low trial volume, needs to wait for the new fiscal year, needs to consider how to introduce products","pci_volume":"500.0","priority":"","install_status":"IVUS-2024"},{"id":105,"name":"Dr. Anek  Kanoksilp","title":"Chief of the catheterization lab, leading speaker for the hospital.","hospital":"Central Chest Institute of Thailand","region":"国际2区","country":"泰国","products":[],"relationship":"常规KOL","url":"","notes":"IVUS: 250-350 cases annually, but usage rate is low.","pci_volume":"900.0","priority":"","install_status":"IVUS-2024"},{"id":106,"name":"Dr. Sakolwat Montrivade","title":"Interventional cardiologist","hospital":"Police General Hospital","region":"国际2区","country":"泰国","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"Key speaker and surgeon for Thailand, FFR: 50-80 cases annually, waiting for GW solution feedback. Thailand Master workshop | 在我们面前大赞北芯的IVUS，吐槽波科迭代慢，产品老旧。但是据代理商形容，该专家在我们走之后，就会使用竞品的IVUS。 | Q1试用了直连配准反馈良好，他对辅助标记功能很感兴趣，表明非常喜欢我们的产品功能，说目前北芯是领先于波科的 | YES","pci_volume":"600.0","priority":"","install_status":"FFR-2024, IVUS-2024"},{"id":107,"name":"Dr. Anuruck Jeamanukoolkit","title":"Head of Cardiac center, Head of Transcatheter aortic valve implantation,   Intervention Cardiologist","hospital":"Police General Hospital","region":"国际2区","country":"泰国","products":["IVUS"],"relationship":"核心KOL","url":"","notes":"Key speaker and operator for Thailand, IVUS: 200-250 cases annually, product   introduced and replacing older devices as the main device for the department.  25年尝试病例收集合作 | Imaging Workshop with Filipino Doctors, new lab completed installtion by Nov 2025, looking for more workshop | YES","pci_volume":"600.0","priority":"25年 ⭐⭐⭐","install_status":"FFR-2024, IVUS-2024"},{"id":108,"name":"Dr. Sukhum Tachasakunjaroen","title":"Interventional cardiologist / Cardiologist","hospital":"Police General Hospital","region":"国际2区","country":"泰国","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"Key speaker and operator for Thailand, IVUS: 200-250 cases annually, product   introduced and replacing older devices as the main device for the department. | Q1试用了直连配准，对配准的准确性很满意，无延迟，易操作。","pci_volume":"600.0","priority":"","install_status":"FFR-2024, IVUS-2024"},{"id":109,"name":"Dr. Pannipa Suwannasom","title":"Interventional Cardiologist, Clinical Instructor","hospital":"Maharaj Nakorn Chiang Mai Hospital","region":"国际2区","country":"泰国","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"目前泰国用量第一，2025年计划新增1台主机 | Software upgraded, co-reg function introduced, looking to increase usage","pci_volume":"800.0","priority":"25年 ⭐⭐","install_status":"IVUS-2024"},{"id":110,"name":"Prof. Teguh Santoso","title":"Head of   Cathlab, Professor of Internal Medicine, Interventional Cardiologist","hospital":"Medistra   Hospital","region":"国际2区","country":"印度尼西亚","products":[],"relationship":"常规KOL","url":"","notes":"反馈40MHZ不如BSC的40MHZ图像质量。但介绍了IVUS新功能和新的直连配准功能之后，医生对图像质量有改观，且想尝试新的版本软件功能","pci_volume":"500.0","priority":"","install_status":" IVUS-2023"},{"id":111,"name":"Prof. Salvatore Brugaletta","title":"Consultant of Interventional Cardiology, Hospital Clínic de Barcelona, Spain Associate Professor of Cardiology, Barcelona University Editor-in-Chief, PCRonline","hospital":"Hospital Clínic de Barcelona","region":"国际2区","country":"西班牙","products":["FFR"],"relationship":"核心KOL","url":"","notes":"北芯FFR国际全球首例试用  Insightful-FFR 多中心主要PI，西班牙country leader  对TruePhysio非常支持，并且在西班牙以及欧洲的心内介入和physiology领域非常活跃，有较好的影响力。  其所在医院采购科非常严格，导管室负责人Dr. Manel Sabate Tenas 和竞品关系较紧密，Brugaletta本身在导管室的决策权有限。  合作历史： 历年euroPCR  Speaker/discussant True North FFR forum Speaker   西班牙CSC truePhysio live case 后续计划：商业价值有限，保持常规拜访合作，不做过多投入","pci_volume":"1200.0","priority":"25年 ⭐","install_status":"FFR-2021 已装机 IVUS-NA"},{"id":112,"name":"Dr. Gómez Lara /Josep Gomez","title":"Consultant of Interventional Cardiology","hospital":"Hospital de Belvitge","region":"国际2区","country":"西班牙","products":["FFR"],"relationship":"常规KOL","url":"","notes":"Insightful-FFR PI  对TruePhysio表现比较认可  需要反馈该医院商业转化可能性进行后续合作规划","pci_volume":"1600.0","priority":"常规跟进","install_status":"FFR-2023  已装机 IVUS-NA"},{"id":113,"name":"Dr. Oriol Rodriguez","title":"Consultant of Interventional Cardiology","hospital":"Germans Trias i Pujol Hospital","region":"国际2区","country":"西班牙","products":[],"relationship":"常规KOL","url":"","notes":"Insightful-FFR PI  对TruePhysio表现比较认可  需要反馈该医院商业转化可能性进行后续合作规划","pci_volume":"1000.0","priority":"常规跟进","install_status":"FFR-2022 已装机 IVUS-NA"},{"id":114,"name":"Dr. Jose Maria De La Torre Hernandez","title":"Head of   Interventional Cardiology","hospital":"Hospital Marques Valdecilla","region":"国际2区","country":"西班牙","products":[],"relationship":"潜力KOL","url":"","notes":"对Insightful-FFR感兴趣想要参与，由于当时代理商没有覆盖，未能达成合作","pci_volume":"1200.0","priority":"尝试跟进情况","install_status":"FFR-2022 未装机 IVUS-NA"},{"id":115,"name":"Dr. Javier Escaned","title":"Head of   Interventional Cardiology","hospital":"Hospital Clinico San Carlos","region":"国际2区","country":"西班牙","products":[],"relationship":"潜力KOL","url":"","notes":"国际功能学领域知名专家、iFR主要PI，飞利浦核心KOL  对北芯功能学产品不感兴趣，愿意就FFR/IVUS造影配准方向合作  所在医院为西班牙顶级医院，入院困难，预计资源投入较大，需要有代理商良好关系基础后再考虑合作","pci_volume":"900.0","priority":"No","install_status":"FFR-NA IVUS-NA"},{"id":116,"name":"Dr. Fernando Alfonso","title":"Head Department of Cardiology   Hospital Universitario de la Princesa","hospital":"Hospital Universitario de La Princesa","region":"国际2区","country":"西班牙","products":[],"relationship":"潜力KOL","url":"","notes":"对Insightful-FFR感兴趣想要参与，由于当时代理商没有覆盖，未能达成合作","pci_volume":"600.0","priority":"尝试跟进情况","install_status":"FFR-2022 未装机 IVUS-NA"},{"id":117,"name":"Dr. Muhammad Munawar","title":"Head of  Cathlab Binawaluya  President of Indonesia Heart Association (PERKI) (2004–2006) President of ISIC (PIKI) (2012-2016)","hospital":"Bina Waluya Hospital","region":"国际2区","country":"印度尼西亚","products":[],"relationship":"常规KOL","url":"","notes":"","pci_volume":"400.0","priority":"","install_status":" IVUS-2023"},{"id":118,"name":"Dr. Dian Larasati Munawar","title":"Interventional   cardiologist / Cardiologist","hospital":"Bina Waluya Hospital","region":"国际2区","country":"印度尼西亚","products":[],"relationship":"核心KOL","url":"","notes":"拟邀请来insight forum作为speaker | 试用了新的直连配准功能，反馈操作很快很方便，且准备在4月底TCTAP的live case transmission上使用新配准功能","pci_volume":"400.0","priority":"25年 ⭐⭐⭐","install_status":" IVUS-2023"},{"id":119,"name":"Dr. M. Yamin","title":"Cardiologist,   Heart and Blood Vessel Doctor, Cardiac Intervention and Arrhythmia   Consultant.","hospital":"Eka   Hospital","region":"国际2区","country":"印度尼西亚","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"400.0","priority":"","install_status":" IVUS-2023"},{"id":120,"name":"Dr. Yansen","title":"Heart   and Blood Vessel Specialist, Interventional Cardiology Consultant and   Electrophysiology Arrhythmia Consultant","hospital":"Eka   Hospital","region":"国际2区","country":"印度尼西亚","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"400.0","priority":"","install_status":" IVUS-2023"},{"id":121,"name":"Dr. M. DONI FIRMAN","title":"Cardiologist,   Heart and Blood Vessel Specialist Doctor, Ex-chief of the Cathlab","hospital":"Harapan Kita","region":"国际2区","country":"印度尼西亚","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"2000.0","priority":"","install_status":" IVUS-2023"},{"id":122,"name":"Dr. Amir Alkatiri","title":"Chief   of the Cathlab, Cardiologist,","hospital":"Harapan Kita","region":"国际2区","country":"印度尼西亚","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"2000.0","priority":"","install_status":" IVUS-2023"},{"id":123,"name":"Dr. Nanda Lryuza","title":"Interventional   cardiologist / Cardiologist","hospital":"Harapan Kita","region":"国际2区","country":"印度尼西亚","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"2000.0","priority":"","install_status":" IVUS-2023"},{"id":124,"name":"Dr. Achmad Fauzi Yahya","title":"Chief of   the Cathlab, Interventional cardiologist / Cardiologist","hospital":"Hasan Sadikin Hospital","region":"国际2区","country":"印度尼西亚","products":["FFR","IVUS"],"relationship":"核心KOL","url":"","notes":"对欧洲多中心交流很感兴趣，询问具体的形式和日程 | 医院目前只有ATP药物，如果代理商可以提供adenosin的话，也可以做IV注射。 | 销售同事和Fauzi深入交流了印尼市场情况，FFR相关活动和IVUS新功能。","pci_volume":"800.0","priority":"","install_status":"FFR-2024 IVUS-2023"},{"id":125,"name":"Dr. LAM Ho","title":"Hospital Authority Cath Lab Director","hospital":"Tuen Mun Hospital","region":"国际2区","country":"香港","products":[],"relationship":"常规KOL","url":"","notes":"YES","pci_volume":"900.0","priority":"","install_status":"IVUS-2024"},{"id":126,"name":"Dr David Yong Tat Wei","title":"Interventional Cardiologist","hospital":"Institut Jantung Negara","region":"国际2区","country":"马来西亚","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"2024真北论坛讲师  医院情况：？  后续合作：？ | YES","pci_volume":"4500.0","priority":"常规跟进","install_status":"IVUS-2024"},{"id":127,"name":"Prof. Scott Harding","title":"Interventional Cardiologist at Capital & Coast District Health Board, Wellington, New Zealand.","hospital":"Wellington Hospital","region":"国际2区","country":"新西兰","products":["IVUS"],"relationship":"核心KOL","url":"","notes":"2025 Coronary Intravascular Imaging Certification Course讲者 | VH-40样机需求，演示带教用","pci_volume":"1000.0","priority":"25年 ⭐⭐","install_status":""},{"id":128,"name":"Associate Professor Jack Wei Chieh Tan","title":"head of cardiology","hospital":"National Heart Centre Singapore,","region":"国际2区","country":"新加坡","products":[],"relationship":"核心KOL","url":"","notes":"","pci_volume":"","priority":"25年 ⭐⭐⭐","install_status":""},{"id":129,"name":"Dr. Sidney Lo","title":"Director of Cardiac Catheterization Laboratories","hospital":"Liverpool Hospital","region":"国际2区","country":"澳大利亚","products":["IVUS"],"relationship":"核心KOL","url":"","notes":"2025年Insight Forum配准案例讲者","pci_volume":"1000.0","priority":"25年 ⭐⭐⭐","install_status":"IVUS-2024"},{"id":130,"name":"Dr. Rustem Dautov","title":"Director cathlab TPCH","hospital":"Prince Charles Hospital","region":"国际2区","country":"澳大利亚","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"1300.0","priority":"","install_status":"IVUS-2025"},{"id":131,"name":"Dr. Aan Chen","title":"Associate Consultan Cardiologist","hospital":"Queen Elizabeth Hospital","region":"国际2区","country":"香港","products":[],"relationship":"潜力KOL","url":"","notes":"2024年Singlive会议Live case术者 | YES","pci_volume":"900.0","priority":"","install_status":"IVUS-2024"},{"id":132,"name":"Dr. Esmond Yan Hang, Fong","title":"Cardiologist","hospital":"Queen Elizabeth Hospital","region":"国际2区","country":"香港","products":[],"relationship":"潜力KOL","url":"","notes":"2024真北论坛讲师  医院情况：？  后续合作：？ | YES","pci_volume":"900.0","priority":"","install_status":"IVUS-2024"},{"id":133,"name":"DR. KUMARA GURUPPARAN","title":"Consultant Cardiologist","hospital":"Institut Jantung Negara","region":"国际2区","country":"马来西亚","products":["FFR","IVUS"],"relationship":"潜力KOL","url":"","notes":"拟邀请25年真北论坛  马来西亚真北大师班合作  病例收集？","pci_volume":"4500.0","priority":"25年 ⭐⭐⭐","install_status":"IVUS-2024"},{"id":134,"name":"DR. HAFIDZ ABD HADI","title":"Consultant Cardiologist","hospital":"Institut Jantung Negara","region":"国际2区","country":"马来西亚","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"4500.0","priority":"","install_status":"IVUS-2024"},{"id":135,"name":"Prof. William Hau","title":"Lecturer and Clinical Research Associate","hospital":"Prince Wales Hospital","region":"国际2区","country":"香港","products":[],"relationship":"常规KOL","url":"","notes":"","pci_volume":"800.0","priority":"","install_status":"IVUS-2024"},{"id":136,"name":"Dr. ANINKA SABOE","title":"Interventional cardiologist / Cardiologist","hospital":"Hasan Sadikin Hospital","region":"国际2区","country":"印度尼西亚","products":["FFR","IVUS"],"relationship":"核心KOL","url":"","notes":"2024真北论坛讲师  医院情况：？  后续合作：？ | YES","pci_volume":"800.0","priority":"","install_status":"FFR-2024 IVUS-2023"},{"id":137,"name":"Dr. CM Wong","title":"The Chinese University of Hong Kong","hospital":"St.Teresa's Hospital","region":"国际2区","country":"香港","products":[],"relationship":"核心KOL","url":"","notes":"","pci_volume":"1200.0","priority":"","install_status":"IVUS-2024"},{"id":138,"name":"Michael Chiang","title":"Associate Consultant Cardiologist","hospital":"Queen Elizabeth Hospital","region":"国际2区","country":"香港","products":[],"relationship":"潜力KOL","url":"","notes":"2024真北论坛讲师 | YES","pci_volume":"900.0","priority":"","install_status":"IVUS-2024"},{"id":139,"name":"Dr Michael Lee","title":"Consultant Cardiologist and Director of Cardiac Catheterization Laboratory at the Division of Cardiology, Department of Medicine, Queen Elizabeth Hospital","hospital":"Queen Elizabeth Hospital","region":"国际2区","country":"香港","products":[],"relationship":"潜力KOL","url":"","notes":"2024年Singlive会议Live case讲者 | YES","pci_volume":"900.0","priority":"","install_status":"IVUS-2024"},{"id":140,"name":"Dr Shaiful Azmi Yahaya","title":"Head of Cardiology Department / Senior Consultant Cardiologist / Clinical Director of Interventional Cardiology","hospital":"Institut Jantung Negara","region":"国际2区","country":"马来西亚","products":["FFR","IVUS"],"relationship":"潜力KOL","url":"","notes":"Q1拜访过，并送过礼物。平时很难碰到此人，在医院的会议室里单独接见了区域销售和研发同事，研发同事介绍了直连配准。HOD表示很高兴听到我们有这样的功能。","pci_volume":"4500.0","priority":"","install_status":"IVUS-2024"},{"id":141,"name":"Dr Houngbang Liew","title":"Head of Interventional Cardiology Department","hospital":"Queen Elizabeth Hospital II","region":"国际2区","country":"马来西亚","products":[],"relationship":"常规KOL","url":"","notes":"","pci_volume":"1200.0","priority":"","install_status":"IVUS-2024"},{"id":142,"name":"Dr Tan Chen Ting","title":"Cardiologist","hospital":"Pusat Jantung Sarawak","region":"国际2区","country":"马来西亚","products":["FFR","IVUS"],"relationship":"核心KOL","url":"","notes":"Q1进行了常规的关系维护，目前和我们关系较为紧密。协助我们进行启明星病例收集，重点合作对象。 | 给我们提供了很多产品改进反馈 | Q1和古晋的医生们做过FFR和IVUS新配准的培训，另外共进了晚餐。","pci_volume":"1800.0","priority":"25年 ⭐⭐⭐","install_status":"IVUS-2024"},{"id":143,"name":"Dr Ronnie","title":"Senior Fellowship","hospital":"Serdang Hospital","region":"国际2区","country":"马来西亚","products":[],"relationship":"常规KOL","url":"","notes":"Q1拜访没见到，尝试在serdang做直连配准，IT部门要连接费4k美金，费用待与代理商商协。","pci_volume":"3700.0","priority":"","install_status":"IVUS-2024"},{"id":144,"name":"Dr Kim Heng Shee","title":"Intervention Cardiologist and Internal Medicine Physician，Consultant","hospital":"Sultanah Aminah Hospital, Johor Bahru, 有在私立医院每周一天当consultant","region":"国际2区","country":"马来西亚","products":["FFR"],"relationship":"常规KOL","url":"","notes":"代理商想送他来北芯forum或者欧洲多中心拜访 | 代理商说，在试用我们FFR之前，Kim说想找我们支持他做10-15例的对照测试（Abbott vs Insight），并想发布文章做自己的研究成果。 | Q1试用了FFR，术中同时用Abbott的和我们的做对比测试，我们的结果出现了CRR和FFR判反的现象。术后和我们交谈，他对准确度非常看重，我们目前的文章不能让他信服导管FFR比导丝FFR要准确，表示判反的结果让他怀疑自己的判断。但是他术后仍然愿意和我们交谈，或许也是一个突破口的转机。当初在试用IVUS时，他也出现过问题，坏过几次导管，问题改善后，逐渐成为了科室里使用我们IVUS最多的人。","pci_volume":"1400.0","priority":"25年 ⭐⭐⭐","install_status":"IVUS-2024"},{"id":145,"name":"Dr Lim Yuen Han","title":"Clinical Fellow in Cardiology","hospital":"IJN","region":"国际2区","country":"马来西亚","products":["FFR","IVUS"],"relationship":"常规KOL","url":"","notes":"已作为speaker参加2025Insight Forum","pci_volume":"4000.0","priority":"25年 ⭐⭐","install_status":"IVUS-2024"},{"id":146,"name":"Dr. Sanjeevan Pasupati","title":"Director of structural heart disease & cardiovascular research unit","hospital":"Waikato Hospital","region":"国际2区","country":"新西兰","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"1000.0","priority":"","install_status":"FFR-NA  IVUS-2023"},{"id":147,"name":"Dr. Rajesh","title":"Head of Department, Cardiology at Waikato Hospital","hospital":"Waikato Hospital","region":"国际2区","country":"新西兰","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"1000.0","priority":"","install_status":"FFR-NA  IVUS-2023"},{"id":148,"name":"Dr.Vijay","title":"Cardiologist","hospital":"Waikato Hospital","region":"国际2区","country":"新西兰","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"1000.0","priority":"","install_status":"FFR-NA  IVUS-2023"},{"id":149,"name":"Dr Ali Khan","title":"Cardiologist","hospital":"North Shore Hospital","region":"国际2区","country":"新西兰","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"650.0","priority":"","install_status":"FFR-NA  IVUS-2023"},{"id":150,"name":"Dr. Donluck Poonkasem","title":"Interventional cardiologist / Cardiologist","hospital":"Piyavate Hospital","region":"国际2区","country":"泰国","products":[],"relationship":"常规KOL","url":"","notes":"","pci_volume":"","priority":"","install_status":"IVUS-2024"},{"id":151,"name":"Dr. Muenpetch Muenkaew","title":"Consultant interventional cardiologist and Director of the Cardiac Catheterization Laboratory of Thammasat University Hospital. Scientific Chairman of the Cardiovascular Intervention Association of Thailand (CIAT).","hospital":"Thammasat University Hospital - Pathum Thani, Thailand","region":"国际2区","country":"泰国","products":[],"relationship":"潜力KOL","url":"","notes":"a Boston center, feedback of Insight IVUS ok but not available in the hospital yet, pushing to install","pci_volume":"700.0","priority":"","install_status":""},{"id":152,"name":"Dr. Eugene B Wu","title":"Consultant","hospital":"Prince Wales Hospital","region":"国际2区","country":"香港","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"800.0","priority":"","install_status":"IVUS-2024"},{"id":153,"name":"Dr.  Thitima Limjaroen","title":"nan","hospital":"King Chulalongkorn Memorial Hospital","region":"国际2区","country":"泰国","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"1500.0","priority":"","install_status":"FFR-2024, IVUS-2024"},{"id":154,"name":"Prof. Darren Walters","title":"Director of Cardiology at The Prince Charles Hospital","hospital":"Prince Charles Hospital","region":"国际2区","country":"澳大利亚","products":[],"relationship":"潜力KOL","url":"","notes":"","pci_volume":"1300.0","priority":"","install_status":"IVUS-2025"},{"id":155,"name":"Dr. Amy Bailey","title":"Interventional Cardiologist","hospital":"Sunshine Coast University Hospital","region":"国际2区","country":"澳大利亚","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"500.0","priority":"","install_status":"IVUS-2025"},{"id":156,"name":"Dr. George Touma","title":"Interventional Cardiologist","hospital":"Hurstville Private Hospital","region":"国际2区","country":"澳大利亚","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"250.0","priority":"","install_status":"IVUS-2025"},{"id":157,"name":"Dr. Astin Lee","title":"Director of Cardiology, Wollongong and Shellharbour Hospitals","hospital":"Wollongong Public Hospital","region":"国际2区","country":"澳大利亚","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"500.0","priority":"","install_status":"IVUS-2025"},{"id":158,"name":"Dr. Gregory Starmer","title":"Interventional Cardiologist","hospital":"Cairns Private Hospital","region":"国际2区","country":"澳大利亚","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"300.0","priority":"","install_status":"IVUS-2025"},{"id":159,"name":"Dr. Mohammed Al-Omary","title":"Consultant General and Interventional Cardiologist","hospital":"Lake Macquarie Private Hospital","region":"国际2区","country":"澳大利亚","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"400.0","priority":"","install_status":"IVUS-2025"},{"id":160,"name":"Dr. Madhav Menon","title":"Diagnostic & Interventional Cardiologist","hospital":"MCVS Hospital","region":"国际2区","country":"新西兰","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"300.0","priority":"","install_status":"IVUS-2024"},{"id":161,"name":"Dr. Robert Gerber","title":"Consultant Cardiologist","hospital":"G&H Cardiovascular","region":"国际2区","country":"新西兰","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"100.0","priority":"","install_status":"IVUS-2024"},{"id":162,"name":"Dr.Tanyarat Aramsareewong","title":"Interventional Cardiologist","hospital":"Phramongkutklao Hospital","region":"国际2区","country":"泰国","products":[],"relationship":"潜力KOL","url":"","notes":"6月马来西亚启明星 7月Insight Forum 8月医院拜访 协助沟通更新FFR医保报销政策 计划2025 Q3双入院","pci_volume":"500.0","priority":"25年 ⭐⭐⭐","install_status":""},{"id":163,"name":"Dr Gerardo Santiago Baca Escobar","title":"nan","hospital":"Hospital Naval de Veracruz","region":"国际2区","country":"墨西哥","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"","priority":"","install_status":""},{"id":164,"name":"Alston Chiu","title":"DIVISION OF CARDIOLOGY","hospital":"Queen Mary Hospital","region":"国际2区","country":"香港","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"450.0","priority":"","install_status":"IVUS-2024"},{"id":165,"name":"Simon Wong","title":"DIVISION OF CARDIOLOGY","hospital":"Princess Margaret Hospital","region":"国际2区","country":"香港","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"480.0","priority":"","install_status":"IVUS-2024"},{"id":166,"name":"Dr.Usganca","title":"nan","hospital":"Hospital Imss","region":"国际2区","country":"墨西哥","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"","priority":"","install_status":""},{"id":167,"name":"Dr.Marco Wainstein","title":"导管室主任","hospital":"Hospital Moinhos De Vento","region":"国际2区","country":"巴西","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"1300.0","priority":"","install_status":""},{"id":168,"name":"Dr. Rogerio Sarmento Leite","title":"巴西心血管协会主席","hospital":"Hospital Moinhos De Vento","region":"国际2区","country":"巴西","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"1300.0","priority":"","install_status":""},{"id":169,"name":"Dr.Rodrego Wainstein","title":"术者","hospital":"Hospital Moinhos De Vento","region":"国际2区","country":"巴西","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"1300.0","priority":"","install_status":""},{"id":170,"name":"Dr.Luis Carlos Bergoli","title":"术者","hospital":"Hospital Moinhos De Vento","region":"国际2区","country":"巴西","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"1300.0","priority":"","install_status":""},{"id":171,"name":"Dr.Alexandre Quadro","title":"主任","hospital":"instituto de cardiologia porto alegre","region":"国际2区","country":"巴西","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"10000.0","priority":"","install_status":""},{"id":172,"name":"Dr.Alexandre Azmus","title":"术者","hospital":"instituto de cardiologia porto alegre","region":"国际2区","country":"巴西","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"10000.0","priority":"","install_status":""},{"id":173,"name":"Dra.Andre Manica","title":"术者","hospital":"instituto de cardiologia porto alegre","region":"国际2区","country":"巴西","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"10000.0","priority":"","install_status":""},{"id":174,"name":"Dr.Valter Lima","title":"科室主任","hospital":"Santa Casa","region":"国际2区","country":"巴西","products":[],"relationship":"其他","url":"","notes":"","pci_volume":"","priority":"","install_status":""},{"id":175,"name":"Dr. Choutchung Tinakorn Na Ayudhya","title":"Interventional Cardiologist","hospital":"King Chulalongkorn Memorial Hospital","region":"国际2区","country":"泰国","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"FFR: 认可压力微导管，2025年软件升级后常规使用，复用导丝或请病人自费导丝，特殊申请压力导丝条目报销； IVUS: 读图能力强，软件升级后反馈良好 | Hospital IVUS/FFR software upgraded, problem solved, still prefer Avvigo system but maintain usage for Insight","pci_volume":"1500.0","priority":"25年 ⭐","install_status":"FFR-2024, IVUS-2024"},{"id":176,"name":"Dr. Krissada Meemook","title":"Interventional Cardiologist / Clinical Instructor","hospital":"Ramathibodi Hospital","region":"国际2区","country":"泰国","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"","pci_volume":"882.0","priority":"","install_status":"IVUS-2024"},{"id":177,"name":"Dr. Wasant Soonfuang","title":"Interventional Cardiologist / New Head of Cath Lab","hospital":"Police General Hospital","region":"国际2区","country":"泰国","products":["IVUS"],"relationship":"常规KOL","url":"","notes":"New Cath Lab director of Police Hospital","pci_volume":"600.0","priority":"","install_status":"FFR-2024, IVUS-2024"},{"id":178,"name":"Dr abdi","title":"nan","hospital":"Peyvand aza shiraz","region":"国际2区","country":"伊朗","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. TrueCross 1.9F","pci_volume":"","priority":"","install_status":""},{"id":179,"name":"Dr.John McDonald","title":"nan","hospital":"Blackburn Royal Hospital","region":"国际1区","country":"英国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":180,"name":"Dr.Abhishek Kumar","title":"nan","hospital":"Manchester Royal Infirmary","region":"国际1区","country":"英国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":181,"name":"PIERFRANCESCO AGOSTONI","title":"Head of the cathlab","hospital":"HartCentrum, Ziekenhuis Aan de Stroom (ZAS) Middelheim, Antwerp","region":"国际1区","country":"比利时","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. 逆向CTO丝滑通过，通过性优异","pci_volume":"","priority":"","install_status":""},{"id":182,"name":"JO DENS","title":"nan","hospital":"ZOL GENK GENK, Belgium Ziekenhuis Oost-Limburg","region":"国际1区","country":"比利时","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":183,"name":"MIHAJLO KOVACIC","title":"Head of the cathlab","hospital":"County Hospital Cakovec - Cakovec, Croatia","region":"国际1区","country":"克罗地亚","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. Very good properties and microcatheter stability and support, even with very small crossing profile","pci_volume":"","priority":"","install_status":""},{"id":184,"name":"Stylianos Pyxaras","title":"Director of Interventional Cardiology","hospital":"Klinikum Fürth","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":185,"name":"Felix Woitek","title":"nan","hospital":"Dresden Heart Center","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":186,"name":"MOHAMED AYOUB","title":"Director CTO and High Risk Angioplasty ","hospital":"University Heart Center NRW, Bad Oeynhausen","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":187,"name":"Kambis Mashayekhi","title":"nan","hospital":"Lahr","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":188,"name":"Gabriele Luigi Federico Gasparini","title":"nan","hospital":"Humanitas Research Hospital, Milan","region":"国际1区","country":"意大利","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":189,"name":"Roberto Garbo","title":"nan","hospital":"Maria Pia Hospital, Turin","region":"国际1区","country":"意大利","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":190,"name":"Manfredi Arioti","title":"nan","hospital":"Azienda USL della Romagna","region":"国际1区","country":"意大利","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":191,"name":"Veronica Lio","title":"nan","hospital":"Ospedale Maria Vittoria","region":"国际1区","country":"意大利","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":192,"name":"Alexander Nap","title":"nan","hospital":"Amsterdam UMC","region":"国际1区","country":"荷兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":193,"name":"OMER GOKTEKIN","title":"nan","hospital":"Memorial Bahcelievler Hospital Istanbul , Turkey","region":"国际1区","country":"土耳其","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":194,"name":"Abdul Mozid","title":"nan","hospital":"Leeds General Infirmany","region":"国际1区","country":"英国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":195,"name":"Kenny Morgan","title":"nan","hospital":"Northern General Hospital","region":"国际1区","country":"英国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":196,"name":"John Hung","title":"nan","hospital":"Liverpool Cardiothoracic Centre","region":"国际1区","country":"英国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":197,"name":"David Carrick","title":"nan","hospital":"Golden Jubilee National Hospital iformerly HCl","region":"国际1区","country":"英国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":198,"name":"LESZEK BRYNIARSKI","title":"nan","hospital":"Szpital Uniwersytecki","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":199,"name":"Maksymilian Opolski","title":"nan","hospital":"National Institute of Cardiology","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":200,"name":"JUAN LUIS GUTIÉRREZ-CHICO","title":"nan","hospital":"nan","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":201,"name":"Roberto Diletti","title":"nan","hospital":"nan","region":"国际1区","country":"荷兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":202,"name":"王懋衡","title":"nan","hospital":"Saint Paul's Hospital","region":"国际2区","country":"台湾","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":203,"name":"Prof.Dr.Ömer Göktekin","title":"nan","hospital":"Bahcelievler Memorial Hospital","region":"国际2区","country":"土耳其","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. TrueCross 1.9F/2.1F","pci_volume":"","priority":"","install_status":""},{"id":204,"name":"Prof.Dr.Hakan Uçar","title":"nan","hospital":"Istanbul Aydın University VM Medical Park Florya Hospital","region":"国际2区","country":"土耳其","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. TrueCross 1.9F/2.1F","pci_volume":"","priority":"","install_status":""},{"id":205,"name":"Dr. Emre Altekin","title":"nan","hospital":"Private OFM hospital","region":"国际2区","country":"土耳其","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. TrueCross 1.9F/2.1F","pci_volume":"","priority":"","install_status":""},{"id":206,"name":"Dr.Mustafa Karabacak","title":"nan","hospital":"Süleyman Demirel Univ. Hospital","region":"国际2区","country":"土耳其","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Neutral. TrueCross 1.9F/2.1F","pci_volume":"","priority":"","install_status":""},{"id":207,"name":"Dr.Doğuş Kilıç","title":"nan","hospital":"Pamukkale Üniv. Hospital","region":"国际2区","country":"土耳其","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. TrueCross 1.9F/2.1F","pci_volume":"","priority":"","install_status":""},{"id":208,"name":"Dr.Nihat kalay","title":"nan","hospital":"Erciyes Univ. Hospital","region":"国际2区","country":"土耳其","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Neutral. TrueCross 1.9F/2.1F","pci_volume":"","priority":"","install_status":""},{"id":209,"name":"Dr.Teoman kılıç","title":"nan","hospital":"Kocaeli Univ. Hospital","region":"国际2区","country":"土耳其","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. TrueCross 1.9F/2.1F","pci_volume":"","priority":"","install_status":""},{"id":210,"name":"Prof.\n  Leisnter","title":"nan","hospital":"Uni.-Klinikum Frankfurt","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":211,"name":"Dr. Ochs","title":"nan","hospital":"Uni.-Klinikum Frankfurt","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":212,"name":"Dr. Ahmed Abdelwahab","title":"nan","hospital":"Charité-Universitätsmed. BF Berlin","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Negative. Ashai Power User","pci_volume":"","priority":"","install_status":""},{"id":213,"name":"Dr. med.\nArtur Lange","title":"nan","hospital":"Helios Klinikum Berlin","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":214,"name":"Dr. med. Sebastian Rohde","title":"nan","hospital":"Klinik Ernst von Bergmann Potsdam","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":215,"name":"Dr. med.\nFlorian Pape","title":"nan","hospital":"Klinikum E. v. Behring Berlin","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":216,"name":"Dr. Mittag","title":"nan","hospital":"Klinikum Magdeburg","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":217,"name":"Dr. Tessin","title":"nan","hospital":"Krankenhaus Lichtenberg Berlin","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":218,"name":"Dr. Schneider","title":"nan","hospital":"Sana Hanse-Klinikum Wismar GmbH","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":219,"name":"Dr. Ramtor","title":"nan","hospital":"Vivantes Humboldt Klinik Berlin","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":220,"name":"Dr. Yousef","title":"nan","hospital":"Ev. Krankenhaus Oberhausen","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":221,"name":"Prof. Bufe","title":"nan","hospital":"Helios Klinikum Krefeld","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":222,"name":"Dr. Anders","title":"nan","hospital":"Krankenhaus Porz Köln","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":223,"name":"Dr. Gimmler","title":"nan","hospital":"Marien Hospital Euskirchen GmbH","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":224,"name":"Dr. Naschdavi","title":"nan","hospital":"St. Antonius Hospital Kleve","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":225,"name":"Prof. Halbach","title":"nan","hospital":"Uni.-Klinikum Köln","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":226,"name":"Prof. Husser","title":"nan","hospital":"Klinik Augustinum München","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":227,"name":"Dr. Wittek","title":"nan","hospital":"Klinikverbund Allgäu gGmbH","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Negative. Friction-Perceived resistance","pci_volume":"","priority":"","install_status":""},{"id":228,"name":"Prof. Mehili","title":"nan","hospital":"Krankenhaus Landshut-Achdorf","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":229,"name":"Dr. Napp","title":"nan","hospital":"Diakovere Krankenhaus gGmbH","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":230,"name":"Dr. Mühler","title":"nan","hospital":"Klinikum Itzehoe","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":231,"name":"Prof. Elsässer","title":"nan","hospital":"Klinikum Oldenburg AöR","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":232,"name":"Dr. König","title":"nan","hospital":"Med. Hochschule Hannover","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. Comparable to Asahi Caravel and Corsair. Soft and flexible, could pass through the lesion very well. Caravel is a good alternative to TrueCross. Great product!”","pci_volume":"","priority":"","install_status":""},{"id":233,"name":"Dr. Boszik","title":"nan","hospital":"St. Ansgar Krankenhaus Höxter","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":234,"name":"Dr. Gerding","title":"nan","hospital":"Gerden","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":235,"name":"Dr. Wilde","title":"nan","hospital":"Klinikum Altenburg","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":236,"name":"Dr. Fürnau","title":"nan","hospital":"Städtisches Klinikum Dessau","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":237,"name":"Dr.Myron Zaczkiewicz","title":"nan","hospital":"Lahr","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Neutral. nan","pci_volume":"","priority":"","install_status":""},{"id":238,"name":"Dr.Thomas Schmidt","title":"nan","hospital":"Contilia   Herz&Gefasszentrum","region":"国际1区","country":"德国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Neutral. nan","pci_volume":"","priority":"","install_status":""},{"id":239,"name":"Dr.Gołebiewski","title":"nan","hospital":"WIM","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":240,"name":"Dr.Malinowski","title":"nan","hospital":"WIM Szaserów","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":241,"name":"Dr.Kwiatkowski","title":"nan","hospital":"WIM Szaserów","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":242,"name":"Dr.Kralisz","title":"nan","hospital":"Uniwersyteckiego Szpitala","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":243,"name":"prof Dobrzycki","title":"nan","hospital":"Uniwersyteckiego Szpitala","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":244,"name":"prof. Pawłowski","title":"nan","hospital":"MSWiA","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":245,"name":"Dr.Maciejewski","title":"nan","hospital":"Szpital Grochowski","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":246,"name":"Dr.Roik","title":"nan","hospital":"nan","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":247,"name":"Dr.Radecki","title":"nan","hospital":"Mazowiecki Szpital Specjalistyczny","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":248,"name":"Dr.Kowalczyk","title":"nan","hospital":"Podhalański Szpial Specjalistyczny","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":249,"name":"Dr.Rola","title":"nan","hospital":"Szpital Legnica","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":250,"name":"Prof. Gąsior","title":"nan","hospital":"Górnośląskie Centrum Medyczne","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":251,"name":"Dr.Roleder","title":"nan","hospital":"Wojewodzki Szpital Specjalistyczny","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":252,"name":"Dr.Hawranek","title":"nan","hospital":"SCCS","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":253,"name":"prof.. Sacha","title":"nan","hospital":"Uniwerystecki Szpital","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":254,"name":"Prof.\n  Legutko.     prof. Kleczyński\n    Dr.Daniel Rzeznik","title":"nan","hospital":"Krakowski Szpital Specjalistyczny im. Jana Pawła II","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":255,"name":"Dr.Ściborski","title":"nan","hospital":"4 Wojskowy Szpital Kliniczny","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":256,"name":"Dr.Paweł Kocik","title":"nan","hospital":"Szpital Tarnów","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":257,"name":"Prof. Sobieszek","title":"nan","hospital":"Wojskowy Szpital Specjalistyczny","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":258,"name":"Dr.Dąbrowski","title":"nan","hospital":"Szpital Wojewódzki","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":259,"name":"Dr.Jankiewicz","title":"nan","hospital":"Samodzielny Publiczny Zakład Opieki Zdrowotnej","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":260,"name":"Dr.Wańczura","title":"nan","hospital":"Szpital Specjalistyczny","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":261,"name":"prof. Maciej Lesiak, Dr.Michał Lesiak","title":"nan","hospital":"Szpital Kliniczny","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":262,"name":"Dr.Baszko","title":"nan","hospital":"HCP","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":263,"name":"Dr.Węgłowski","title":"nan","hospital":"Szpital Uniwerytecki","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":264,"name":"Dr.Radomski","title":"nan","hospital":"Szpital Wielospecjalistyczny","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":265,"name":"Dr.Sukiennik","title":"nan","hospital":"Szpital Uniwersytecki","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":266,"name":"Dr.Peruga","title":"nan","hospital":"Wojewódzki Szpital Zespolonyw Kaliszu","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":267,"name":"Dr. Marek Prech","title":"nan","hospital":"Wojewódzki Szpital Zespolony","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":268,"name":"Dr.Ciećwierz","title":"nan","hospital":"Uniwerystecki Centrum Kliniczne","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":269,"name":"Dr.Danielewicz","title":"nan","hospital":"Szpital Specjalistyczny","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":270,"name":"Dr.Lewicki","title":"nan","hospital":"Szpitale Pomorskie","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":271,"name":"Dr. Michał\n  Sulkowski","title":"nan","hospital":"wejlevowo","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Neutral. nan","pci_volume":"","priority":"","install_status":""},{"id":272,"name":"Dr.Marek Janklewicz","title":"nan","hospital":"specjallsta chorob wewnptrznych","region":"国际1区","country":"波兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Negative. nan","pci_volume":"","priority":"","install_status":""},{"id":273,"name":"Dr.Mo","title":"nan","hospital":"Musgrove Park Hospital","region":"国际1区","country":"英国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":274,"name":"Dr.Andrew Hannah","title":"nan","hospital":"NHS Grampian","region":"国际1区","country":"英国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":275,"name":"Dr.Dave Carrick","title":"nan","hospital":"Hairmyres University Hospital","region":"国际1区","country":"英国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":276,"name":"Dr. Stephen Haine","title":"nan","hospital":"UZA","region":"国际1区","country":"比利时","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Neutral. nan","pci_volume":"","priority":"","install_status":""},{"id":277,"name":"Dr. Lokien Van Nunen","title":"nan","hospital":"UMCN Radboud","region":"国际1区","country":"荷兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":278,"name":"Gregor Leibundgut","title":"nan","hospital":"USB Basel","region":"国际1区","country":"瑞士","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. 入院","pci_volume":"","priority":"","install_status":""},{"id":279,"name":"Dr. Marouane Boukhris","title":"nan","hospital":"CHU de Limoges","region":"国际1区","country":"法国","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":280,"name":"Dr.Aymen Ben Abdessalem","title":"nan","hospital":"CHU Farhat Hached","region":"国际1区","country":"突尼斯","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":281,"name":"Dr.Elyes Kharrat","title":"nan","hospital":"Sfax","region":"国际1区","country":"突尼斯","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":282,"name":"Dr.Dan Loanes","title":"nan","hospital":"Sahlgrenska University Hospital","region":"国际1区","country":"瑞典","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":283,"name":"Dr.Goran Olivercrona","title":"nan","hospital":"Lund University Hospital","region":"国际1区","country":"瑞典","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":284,"name":"Dr.Robert Kastberg","title":"nan","hospital":"Region Galveborg","region":"国际1区","country":"瑞典","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":285,"name":"Dr.Irzal Hadzibegovic","title":"nan","hospital":"Dubrava","region":"国际1区","country":"克罗地亚","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":286,"name":"Dr.Caterina Cavazza","title":"nan","hospital":"Ospedale   Infermi","region":"国际1区","country":"意大利","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":287,"name":"Dr.Daniela Benedetto","title":"nan","hospital":"Roma Tor Vergata","region":"国际1区","country":"意大利","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":288,"name":"Dr.Danijel Crncic","title":"nan","hospital":"Murska Sobota","region":"国际1区","country":"斯洛文尼亚","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":289,"name":"Dr. Igoe Polivenok","title":"nan","hospital":"Zaitcev V.T","region":"国际1区","country":"乌克兰","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":290,"name":"Dr Ungi Imre","title":"nan","hospital":"Békés Vármegyei Központi Kórház","region":"国际1区","country":"匈牙利","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":291,"name":"Dr Amer Sayour","title":"nan","hospital":"Petz Aladár Egyetemi Oktató Kórház","region":"国际1区","country":"匈牙利","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":292,"name":"Dr Papp Előd","title":"nan","hospital":"Hetényi Géza Kórház-Rendelőintézet","region":"国际1区","country":"匈牙利","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: TBD. nan","pci_volume":"","priority":"","install_status":""},{"id":293,"name":"Dr István Édes","title":"nan","hospital":"Semmelweis Egyetem","region":"国际1区","country":"匈牙利","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":294,"name":"Dr Ruzsa Zoltán","title":"nan","hospital":"Szegedi Tudományegyetem","region":"国际1区","country":"匈牙利","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":295,"name":"Dr Szűk Tibor","title":"nan","hospital":"Debreceni Tudományegyetem","region":"国际1区","country":"匈牙利","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":296,"name":"Dr Sasi Viktor","title":"nan","hospital":"Bajcsy Hospital","region":"国际1区","country":"匈牙利","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. nan","pci_volume":"","priority":"","install_status":""},{"id":297,"name":"Dr ahmadiye","title":"nan","hospital":"Atiye","region":"国际2区","country":"伊朗","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. TrueCross 1.9F","pci_volume":"","priority":"","install_status":""},{"id":298,"name":"Dr Ghofraniha","title":"nan","hospital":"Laleh","region":"国际2区","country":"伊朗","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. TrueCross 1.9F","pci_volume":"","priority":"","install_status":""},{"id":299,"name":"Dr Jamalian","title":"nan","hospital":"Lavasani","region":"国际2区","country":"伊朗","products":["CTO"],"relationship":"潜力KOL","url":"","notes":"TrueCross: Positive. TrueCross 1.9F","pci_volume":"","priority":"","install_status":""}];
+
+const FOCUS_COUNTRIES = ["波兰","德国","意大利","英国","泰国","马来西亚","新加坡","巴西","比利时","荷兰","西班牙"];
+
+const COUNTRY_FLAG = {
+  "英国":"🇬🇧","波兰":"🇵🇱","德国":"🇩🇪","意大利":"🇮🇹","比利时":"🇧🇪","荷兰":"🇳🇱","西班牙":"🇪🇸",
+  "瑞士":"🇨🇭","法国":"🇫🇷","奥地利":"🇦🇹","克罗地亚":"🇭🇷","斯洛文尼亚":"🇸🇮","瑞典":"🇸🇪",
+  "匈牙利":"🇭🇺","乌克兰":"🇺🇦","突尼斯":"🇹🇳","土耳其":"🇹🇷",
+  "泰国":"🇹🇭","马来西亚":"🇲🇾","新加坡":"🇸🇬","印度尼西亚":"🇮🇩","澳大利亚":"🇦🇺",
+  "新西兰":"🇳🇿","日本":"🇯🇵","韩国":"🇰🇷","香港":"🇭🇰","台湾":"🇹🇼","伊朗":"🇮🇷",
+  "巴西":"🇧🇷","墨西哥":"🇲🇽","阿根廷":"🇦🇷","葡萄牙":"🇵🇹","格鲁吉亚":"🇬🇪","阿塞拜疆":"🇦🇿"
+};
+
+const REL_COLS = ["目标KOL","潜力KOL","常规KOL","核心KOL","其他"];
+const REL_HEADER_CLASS = {"目标KOL":"target","潜力KOL":"potential","常规KOL":"regular","核心KOL":"core","其他":"other"};
+
+// Load from localStorage if exists, else use initial
+let experts;
+try {
+  const saved = localStorage.getItem('kol_experts_v2');
+  experts = saved ? JSON.parse(saved) : INITIAL_EXPERTS.map(e=>({...e}));
+} catch(e) {
+  experts = INITIAL_EXPERTS.map(e=>({...e}));
+}
+
+function save() {
+  try { localStorage.setItem('kol_experts_v2', JSON.stringify(experts)); } catch(e){}
+}
+
+// ===== FILTERS =====
+let filteredExperts = [...experts];
+
+function getAllCountries() {
+  const counts = {};
+  experts.forEach(e => { counts[e.country] = (counts[e.country]||0)+1; });
+  const focus = FOCUS_COUNTRIES.filter(c => counts[c]);
+  const others = Object.keys(counts).filter(c => !FOCUS_COUNTRIES.includes(c)).sort((a,b) => counts[b]-counts[a]);
+  return { focus, others, counts };
+}
+
+function populateCountryDropdown() {
+  const sel = document.getElementById('filterCountry');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">全部国家</option>';
+  const {focus, others, counts} = getAllCountries();
+  if(focus.length) {
+    const og = document.createElement('optgroup'); og.label = '🌟 重点关注';
+    focus.forEach(c => { const o=document.createElement('option'); o.value=c; o.textContent=`${c} (${counts[c]})`; og.appendChild(o); });
+    sel.appendChild(og);
+  }
+  if(others.length) {
+    const og = document.createElement('optgroup'); og.label = '其他国家';
+    others.forEach(c => { const o=document.createElement('option'); o.value=c; o.textContent=`${c} (${counts[c]})`; og.appendChild(o); });
+    sel.appendChild(og);
+  }
+  sel.value = current;
+}
+
+function populateFormCountry() {
+  const sel = document.getElementById('f_country');
+  const {focus, others} = getAllCountries();
+  const allCountries = [...new Set([...FOCUS_COUNTRIES, ...focus, ...others])];
+  sel.innerHTML = '';
+  const og1 = document.createElement('optgroup'); og1.label = '重点关注';
+  FOCUS_COUNTRIES.forEach(c => { const o=document.createElement('option'); o.value=c; o.textContent=c; og1.appendChild(o); });
+  sel.appendChild(og1);
+  const extra = allCountries.filter(c => !FOCUS_COUNTRIES.includes(c));
+  if(extra.length) {
+    const og2 = document.createElement('optgroup'); og2.label = '其他';
+    extra.forEach(c => { const o=document.createElement('option'); o.value=c; o.textContent=c; og2.appendChild(o); });
+    sel.appendChild(og2);
+  }
+}
+
+function applyFilters() {
+  const region = document.getElementById('filterRegion').value;
+  const country = document.getElementById('filterCountry').value;
+  const product = document.getElementById('filterProduct').value;
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  
+  filteredExperts = experts.filter(e => {
+    if(region && e.region !== region) return false;
+    if(country && e.country !== country) return false;
+    if(product && !e.products.includes(product)) return false;
+    if(q) {
+      const hay = (e.name + e.hospital + e.notes + e.title + e.country).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  
+  document.getElementById('filterCount').textContent = filteredExperts.length;
+  renderKanban();
+  renderStats();
+}
+
+// ===== STATS =====
+function renderStats() {
+  const src = filteredExperts;
+  const stats = [
+    {icon:'👥', label:'总专家数', value: src.length, bg:'#eff6ff', ic:'#dbeafe'},
+    {icon:'❤️', label:'FFR', value: src.filter(e=>e.products.includes('FFR')).length, bg:'#fef2f2', ic:'#fee2e2'},
+    {icon:'🔬', label:'IVUS', value: src.filter(e=>e.products.includes('IVUS')).length, bg:'#f0fdf4', ic:'#dcfce7'},
+    {icon:'🎯', label:'CTO微导管', value: src.filter(e=>e.products.includes('CTO')).length, bg:'#faf5ff', ic:'#ede9fe'},
+    {icon:'⭐', label:'核心KOL', value: src.filter(e=>e.relationship==='核心KOL').length, bg:'#fffbeb', ic:'#fef9c3'},
+  ];
+  document.getElementById('statsBar').innerHTML = stats.map(s=>`
+    <div class="stat-card" style="background:${s.bg}">
+      <div class="stat-icon" style="background:${s.ic}">${s.icon}</div>
+      <div>
+        <div class="stat-label">${s.label}</div>
+        <div class="stat-value">${s.value}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ===== KANBAN =====
+function renderKanban() {
+  const container = document.getElementById('kanbanContainer');
+  container.innerHTML = REL_COLS.map(rel => {
+    const colExperts = filteredExperts.filter(e => e.relationship === rel);
+    return `
+    <div class="kanban-col">
+      <div class="col-header ${REL_HEADER_CLASS[rel]}">
+        <span>${rel}</span>
+        <span class="col-count">${colExperts.length}</span>
+      </div>
+      <div class="col-body">
+        ${colExperts.length === 0 
+          ? '<div class="empty-col">暂无专家</div>'
+          : colExperts.map(e => renderCard(e)).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderCard(e) {
+  const flag = COUNTRY_FLAG[e.country] || '🌐';
+  const isPriority = e.priority && e.priority.toString().toUpperCase().includes('YES');
+  const products = e.products.length > 0 
+    ? e.products.map(p => `<span class="tag tag-${p.toLowerCase()}">${p}</span>`).join('')
+    : '<span class="tag tag-none">待确认</span>';
+  const pci = e.pci_volume && e.pci_volume !== 'nan' && e.pci_volume.trim() 
+    ? `<span class="card-pci">PCI: ${Math.round(parseFloat(e.pci_volume)) || e.pci_volume}/年</span>` : '';
+  const notesHtml = e.notes 
+    ? `<div class="card-notes"><span class="card-notes-label">备注:</span>${e.notes}</div>` : '';
+  
+  return `<div class="expert-card" onclick="openDetailModal(${e.id})">
+    ${isPriority ? '<div class="card-priority" title="25年重点合作">⭐</div>' : ''}
+    <div class="card-name">${e.name}</div>
+    <div class="card-title">${e.title || '&nbsp;'}</div>
+    <div class="card-meta">
+      <span>${flag}</span>
+      <span class="card-country">${e.country}</span>
+      <span class="card-region">· ${e.region}</span>
+      ${pci}
+    </div>
+    <div class="card-hospital">🏥 ${e.hospital || '—'}</div>
+    <div class="product-tags">${products}</div>
+    ${notesHtml}
+  </div>`;
+}
+
+// ===== ADD MODAL =====
+let editingId = null;
+
+function openAddModal(id = null) {
+  editingId = id;
+  document.getElementById('modalTitle').textContent = id ? '编辑专家档案' : '录入新专家档案';
+  populateFormCountry();
+  
+  if(id) {
+    const e = experts.find(x=>x.id===id);
+    if(e) {
+      document.getElementById('f_name').value = e.name || '';
+      document.getElementById('f_title').value = e.title || '';
+      document.getElementById('f_hospital').value = e.hospital || '';
+      document.getElementById('f_region').value = e.region || '国际1区';
+      document.getElementById('f_country').value = e.country || '';
+      document.getElementById('f_ffr').checked = e.products.includes('FFR');
+      document.getElementById('f_ivus').checked = e.products.includes('IVUS');
+      document.getElementById('f_cto').checked = e.products.includes('CTO');
+      document.getElementById('f_rel').value = e.relationship || '潜力KOL';
+      document.getElementById('f_pci').value = e.pci_volume || '';
+      document.getElementById('f_install').value = e.install_status || '';
+      document.getElementById('f_url').value = e.url || '';
+      document.getElementById('f_notes').value = e.notes || '';
+    }
+  } else {
+    document.getElementById('f_name').value = '';
+    document.getElementById('f_title').value = '';
+    document.getElementById('f_hospital').value = '';
+    document.getElementById('f_region').value = '国际1区';
+    document.getElementById('f_ffr').checked = false;
+    document.getElementById('f_ivus').checked = false;
+    document.getElementById('f_cto').checked = false;
+    document.getElementById('f_rel').value = '潜力KOL';
+    document.getElementById('f_pci').value = '';
+    document.getElementById('f_install').value = '';
+    document.getElementById('f_url').value = '';
+    document.getElementById('f_notes').value = '';
+  }
+  
+  document.getElementById('addModal').style.display = 'flex';
+}
+
+function closeAddModal() {
+  document.getElementById('addModal').style.display = 'none';
+  editingId = null;
+}
+
+function saveExpert() {
+  const name = document.getElementById('f_name').value.trim();
+  const hospital = document.getElementById('f_hospital').value.trim();
+  if(!name || !hospital) { alert('请填写专家姓名和工作医院'); return; }
+  
+  const products = [];
+  if(document.getElementById('f_ffr').checked) products.push('FFR');
+  if(document.getElementById('f_ivus').checked) products.push('IVUS');
+  if(document.getElementById('f_cto').checked) products.push('CTO');
+  
+  const expertData = {
+    name, hospital,
+    title: document.getElementById('f_title').value.trim(),
+    region: document.getElementById('f_region').value,
+    country: document.getElementById('f_country').value,
+    products,
+    relationship: document.getElementById('f_rel').value,
+    pci_volume: document.getElementById('f_pci').value.trim(),
+    install_status: document.getElementById('f_install').value.trim(),
+    url: document.getElementById('f_url').value.trim(),
+    notes: document.getElementById('f_notes').value.trim(),
+    priority: ''
+  };
+  
+  if(editingId) {
+    const idx = experts.findIndex(e=>e.id===editingId);
+    if(idx>=0) experts[idx] = {...experts[idx], ...expertData};
+  } else {
+    expertData.id = Date.now();
+    experts.push(expertData);
+  }
+  
+  save();
+  populateCountryDropdown();
+  applyFilters();
+  closeAddModal();
+}
+
+// ===== DETAIL MODAL =====
+function openDetailModal(id) {
+  const e = experts.find(x=>x.id===id);
+  if(!e) return;
+  
+  const flag = COUNTRY_FLAG[e.country] || '🌐';
+  const products = e.products.length > 0 
+    ? e.products.map(p=>`<span class="tag tag-${p.toLowerCase()}">${p}</span>`).join(' ')
+    : '<span class="tag tag-none">待确认</span>';
+  
+  document.getElementById('detailName').textContent = e.name;
+  document.getElementById('detailBody').innerHTML = `
+    <div class="detail-section">
+      <h4>基本信息</h4>
+      <div class="detail-row"><span class="dk">职务</span><span class="dv">${e.title || '—'}</span></div>
+      <div class="detail-row"><span class="dk">医院</span><span class="dv">🏥 ${e.hospital || '—'}</span></div>
+      <div class="detail-row"><span class="dk">国家</span><span class="dv">${flag} ${e.country} · ${e.region}</span></div>
+      <div class="detail-row"><span class="dk">关系状态</span><span class="dv"><span class="rel-badge rel-${e.relationship}">${e.relationship}</span></span></div>
+      <div class="detail-row"><span class="dk">产品</span><span class="dv">${products}</span></div>
+      ${e.pci_volume && e.pci_volume !== 'nan' ? `<div class="detail-row"><span class="dk">PCI量</span><span class="dv">${e.pci_volume}/年</span></div>` : ''}
+      ${e.install_status ? `<div class="detail-row"><span class="dk">装机情况</span><span class="dv"><span class="install-badge">${e.install_status}</span></span></div>` : ''}
+      ${e.url ? `<div class="detail-row"><span class="dk">链接</span><span class="dv"><a href="${e.url}" target="_blank" style="color:#1a2f6e">${e.url}</a></span></div>` : ''}
+    </div>
+    ${e.notes ? `<div class="detail-section"><h4>跟进备注</h4><div class="detail-notes">${e.notes}</div></div>` : ''}
+  `;
+  document.getElementById('detailEditBtn').onclick = () => { closeDetailModal(); openAddModal(id); };
+  document.getElementById('detailModal').style.display = 'flex';
+}
+
+function closeDetailModal() {
+  document.getElementById('detailModal').style.display = 'none';
+}
+
+// Close modals on overlay click
+document.getElementById('addModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeAddModal(); });
+document.getElementById('detailModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeDetailModal(); });
+
+// ===== EXPORT / IMPORT =====
+function exportData() {
+  const blob = new Blob([JSON.stringify(experts, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0,10);
+  a.href = URL.createObjectURL(blob);
+  a.download = `北芯KOL数据备份_${date}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if(!Array.isArray(imported)) throw new Error('格式错误');
+      if(!confirm(`确认导入 ${imported.length} 位专家的数据？\n⚠️ 这会替换当前看板的全部数据。`)) return;
+      experts = imported;
+      save();
+      populateCountryDropdown();
+      applyFilters();
+      alert(`✅ 导入成功！共 ${imported.length} 位专家。`);
+    } catch(err) {
+      alert('❌ 导入失败：文件格式不正确，请使用本系统导出的 JSON 文件。');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ===== PASSWORD =====
+const CORRECT_PWD = 'beixin888';
+
+function checkPwd() {
+  const input = document.getElementById('pwdInput').value;
+  if(input === CORRECT_PWD) {
+    document.getElementById('lockScreen').style.display = 'none';
+    try { sessionStorage.setItem('kol_unlocked','1'); } catch(e){}
+  } else {
+    const err = document.getElementById('pwdError');
+    err.textContent = '密码错误，请重试';
+    document.getElementById('pwdInput').value = '';
+    document.getElementById('pwdInput').focus();
+    setTimeout(()=>{ err.textContent=''; }, 2500);
+  }
+}
+
+// Auto-unlock if already authenticated this session
+try {
+  if(sessionStorage.getItem('kol_unlocked') === '1') {
+    document.getElementById('lockScreen').style.display = 'none';
+  }
+} catch(e){}
+
+// ===== INIT =====
+populateCountryDropdown();
+applyFilters();
+</script>
+</body>
+</html>
